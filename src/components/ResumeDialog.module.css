@@ -1,0 +1,121 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: #0d0306d9;
+  animation: appear 0.4s;
+}
+
+/* The scene dims itself while it brings the page. */
+.dialog[data-flight='true']::backdrop {
+  background: none;
+}
+
+/* On wide screens it stands a little left of the middle, to make room for the buttons. */
+.page {
+  position: absolute;
+  top: 50%;
+  left: 43%;
+  width: min(56vw, 92svh * var(--page-ratio));
+  aspect-ratio: var(--page-ratio);
+  background: #fff1e3;
+  transform: translate(-50%, -50%);
+}
+
+.page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+
+/* Until the sheet in the scene has arrived underneath, the picture stays out of sight. */
+:global(.scene) .page:not([data-arrived='true']) {
+  visibility: hidden;
+}
+
+.actions {
+  position: absolute;
+  top: 50%;
+  right: max(5vw, calc(50vw - 640px));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: min(270px, 26vw);
+  transform: translateY(-50%);
+  animation: appear 0.4s 0.7s backwards;
+}
+
+.dialog[data-flight='false'] .actions {
+  animation: none;
+}
+
+.actions h2 {
+  width: 100%;
+  margin-bottom: 10px;
+  font-size: 38px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The page behind steps aside. Its scrollbar keeps its place, so that nothing shifts. */
+:global(:root):has(.dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+:global(:root.scene) :global(:is(main, header)) {
+  transition: opacity 0.3s;
+}
+
+:global(:root.scene):has(.dialog[open]) :global(:is(main, header)) {
+  opacity: 0;
+}
+
+@media (max-width: 800px) {
+  .page {
+    left: 50%;
+    top: calc(50% - 48px);
+    width: min(94vw, (100svh - 130px) * var(--page-ratio));
+  }
+
+  .actions {
+    top: auto;
+    right: 18px;
+    bottom: 14px;
+    left: 18px;
+    justify-content: center;
+    width: auto;
+    transform: none;
+  }
+
+  .actions h2 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog::backdrop,
+  .actions {
+    animation: none;
+  }
+}

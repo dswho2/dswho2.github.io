@@ -4,6 +4,7 @@ import { clamp, toRadians } from '../../lib/math';
 import { color } from '../color';
 import { Form, Layer } from '../Layer';
 import { GLOBE_RADIUS, toSphere } from '../models/earth';
+import { turnHandle } from '../turnHandle';
 import { Turntable } from '../Turntable';
 import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type StageContext, type Viewport } from './Stage';
 
@@ -72,10 +73,7 @@ export class GlobeStage implements Stage {
     const x = (middle.x * 0.5 + 0.5) * viewport.width;
     const y = (0.5 - middle.y * 0.5) * viewport.height;
     if (Math.hypot(point.x - x, point.y - y) > radius) return null;
-    return {
-      turntable: this.turntable,
-      toTurn: (from, to) => ({ dx: (to.x - from.x) / radius, dy: (to.y - from.y) / radius }),
-    };
+    return turnHandle(this.turntable, (from, to) => ({ dx: (to.x - from.x) / radius, dy: (to.y - from.y) / radius }));
   }
 
   private screenRadius({ height }: Viewport, camera: PerspectiveCamera): number {

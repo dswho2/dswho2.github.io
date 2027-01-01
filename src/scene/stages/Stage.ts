@@ -1,9 +1,8 @@
-import type { Color, PerspectiveCamera, Vector3, Vector4 } from 'three';
+import type { Color, Object3D, PerspectiveCamera, Vector3, Vector4 } from 'three';
 import type { Orientation } from '../../lib/framing';
 import type { ModelAttributes, Layer } from '../Layer';
 import type { ModelId } from '../models/registry';
 import type { PointModel } from '../models/PointCloud';
-import type { Turntable } from '../Turntable';
 
 export interface Viewport {
   width: number;
@@ -45,15 +44,17 @@ export interface Shot {
   portraitRetreat: number;
 }
 
-/** Something on a stage that can be dragged. */
+/** Something on a stage that reacts to the pointer. */
 export interface Handle {
-  turntable: Turntable;
-  /** Turns a pointer movement, in CSS pixels, into radians. */
-  toTurn(from: Point, to: Point): { dx: number; dy: number };
+  grab(): void;
+  /** Called for each movement once it is clearly a drag and not a tap. Points are in CSS pixels. */
+  drag(from: Point, to: Point, seconds: number): void;
+  /** A cancelled gesture is one that the browser took over, to scroll the page for example. */
+  release(outcome: 'tap' | 'drag' | 'cancel', point: Point): void;
+  /** Shows a hand as the cursor. */
+  isGrabbable?: boolean;
   /** True when buttons on top of it, such as star labels, can start a drag too. */
   includesButtons?: boolean;
-  onDrag?(): void;
-  onRelease?(dragged: boolean): void;
 }
 
 export interface Point {
@@ -70,12 +71,19 @@ export interface Stage {
   readonly shot: Shot;
   readonly background: Color;
   readonly density: number;
+  /** Anything drawn on top of the points. Shown while the stage is. */
+  readonly objects?: readonly Object3D[];
+  /** How little the camera and the points follow the pointer: 0 as usual, 1 not at all. */
+  readonly calm?: number;
   /** Called once, for the sections nearest to the visitor first. */
   load?(context: StageContext): void;
   /** Called for each frame in which any of the stage is on screen. */
   update(frame: Frame): void;
+  /** Called after the camera has been placed, for things that depend on it. `pointSize` is the size of an average point. */
+  afterFilming?(frame: Frame, camera: PerspectiveCamera, pointSize: number): void;
   /** A point to light up: its position, and how strongly. */
   getHighlight?(frame: Frame, camera: PerspectiveCamera, out: Vector4): void;
   /** What a pointer at this spot can take hold of, if anything. */
   getHandle?(point: Point, frame: Frame, camera: PerspectiveCamera): Handle | null;
+  dispose?(): void;
 }

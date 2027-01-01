@@ -41,6 +41,12 @@
   margin-bottom: 6vh;
 }
 
+.resume {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 6px 0;
+}
+
 /* Centered on the screen, a little above the middle. */
 :global(.scene) .title {
   position: fixed;
@@ -64,5 +70,12 @@
 
   :global(.scene) .title {
     top: calc(45.5svh - 17.7vh);
+  }
+}
+
+/* On phones the name sits higher, so that there is open water for the boat. */
+@media (max-width: 800px) and (orientation: portrait) {
+  :global(.scene) .title {
+    top: calc(35svh - 17.7vh);
   }
 }

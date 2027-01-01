@@ -22,10 +22,7 @@
     {
       "label": "GitHub",
       "href": "https://github.com/dswho2"
-    },
-    {
-      "label": "Resume",
-      "href": "David_Ho.pdf"
     }
-  ]
+  ],
+  "resume": "David_Ho.pdf"
 }

@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react';
 import { imagetools } from 'vite-imagetools';
 import { defineConfig } from 'vitest/config';
+import { resumePage } from './build/resumePage.ts';
 
 export default defineConfig({
   // Relative paths, so the build also works from a subfolder or a preview host.
   base: './',
-  plugins: [react(), imagetools()],
+  plugins: [react(), imagetools(), resumePage()],
   worker: { format: 'es' },
   define: {
     // The prerendered page and the first client render must agree on what "today" is.

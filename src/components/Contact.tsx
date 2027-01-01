@@ -1,8 +1,16 @@
 import type { Link } from '../content/types';
+import type { Resume } from '../content/resume';
+import { ResumeLink } from './ResumeLink';
 import { Section } from './Section';
 import styles from './Contact.module.css';
 
-export function Contact({ links }: { links: Link[] }) {
+interface ContactProps {
+  links: Link[];
+  resume: Resume | null;
+  onOpenResume(): void;
+}
+
+export function Contact({ links, resume, onOpenResume }: ContactProps) {
   return (
     <Section stage="maps" id="contact" className={styles.contact} contentClassName={styles.content}>
       <h2 className={styles.heading}>Get in touch</h2>
@@ -12,6 +20,11 @@ export function Contact({ links }: { links: Link[] }) {
             <a href={href}>{label}</a>
           </li>
         ))}
+        {resume && (
+          <li>
+            <ResumeLink resume={resume} onOpen={onOpenResume} />
+          </li>
+        )}
       </ul>
     </Section>
   );

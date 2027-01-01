@@ -81,9 +81,12 @@ export class Scene {
     this.order = this.elements.map((element) => element.dataset.stage as StageName);
 
     const side = window.innerWidth < SMALL_SCREEN ? POINTS_PER_SIDE.small : POINTS_PER_SIDE.large;
-    this.field = new ParticleField(side, content.timeline);
+    this.field = new ParticleField(side, content.timeline, this.stages.sea.uniforms);
     this.haze = new HazeField();
     this.scene.add(this.haze.overlay, this.field.points);
+    for (const i of this.order.keys()) {
+      for (const object of this.stageAt(i).objects ?? []) this.scene.add(object);
+    }
     this.setStaticUniforms(content);
     this.frame = { time: 0, dt: 0, still: this.reducedMotion.matches, viewport: this.viewport, scroll: this.scroll };
     this.drag = new DragController((point) => this.findHandle(point));
@@ -179,6 +182,7 @@ export class Scene {
     this.frameListeners.clear();
     this.field.dispose();
     this.haze.dispose();
+    for (const i of this.order.keys()) this.stageAt(i).dispose?.();
     this.renderer.setAnimationLoop(null);
     this.renderer.dispose();
   }
@@ -282,6 +286,7 @@ export class Scene {
     if (progress > 0) to.update(this.frame);
     this.film(from, to, index, progress);
     this.updateUniforms(from, to, progress);
+    this.showObjects(from, to, progress);
     this.draw();
     for (const listener of this.frameListeners) listener(this.frame);
   };
@@ -307,7 +312,8 @@ export class Scene {
 
   /** Moves the camera between two shots, in an arc that dips closer halfway. */
   private film(from: Stage, to: Stage, index: number, progress: number): void {
-    const { camera, pointer, sway } = this;
+    const { camera, pointer } = this;
+    const calm = this.calm(from, to, progress);
     const { time, still, viewport } = this.frame;
     const eased = smootherstep(progress);
     const arc = Math.sin(progress * Math.PI);
@@ -317,12 +323,26 @@ export class Scene {
       camera.position.z += lerp(from.shot.portraitRetreat, to.shot.portraitRetreat, eased);
     }
     if (!still) {
+      const sway = this.sway * (1 - calm);
       camera.position.x += pointer.smooth.x * 0.32 * sway;
       camera.position.y += (pointer.smooth.y * 0.18 + Math.sin(time * 0.4) * 0.05) * sway;
     }
     camera.lookAt(this.lookAt.lerpVectors(from.shot.target, to.shot.target, eased));
     camera.rotateZ(arc * (index % 2 ? -0.08 : 0.08));
     camera.updateMatrixWorld();
+  }
+
+  private calm(from: Stage, to: Stage, progress: number): number {
+    return lerp(from.calm ?? 0, to.calm ?? 0, progress);
+  }
+
+  private showObjects(from: Stage, to: Stage, progress: number): void {
+    this.order.forEach((_, i) => {
+      const stage = this.stageAt(i);
+      const isShown = (stage === from && progress < 1) || (stage === to && progress > 0);
+      for (const object of stage.objects ?? []) object.visible = isShown;
+      if (isShown) stage.afterFilming?.(this.frame, this.camera, this.field.uniforms.pointSize.value);
+    });
   }
 
   private updateUniforms(from: Stage, to: Stage, progress: number): void {
@@ -339,7 +359,7 @@ export class Scene {
     const { origin, direction } = this.raycaster.ray;
     uniforms.rayOrigin.value.copy(origin);
     uniforms.rayDirection.value.copy(direction);
-    uniforms.rayStrength.value = pointer.presence;
+    uniforms.rayStrength.value = pointer.presence * (1 - this.calm(from, to, progress));
     const toWater = -origin.y / direction.y;
     if (toWater > 0 && toWater < 22) {
       uniforms.seaPointer.value.set(origin.x + direction.x * toWater, origin.z + direction.z * toWater, pointer.presence);

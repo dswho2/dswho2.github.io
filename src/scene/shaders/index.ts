@@ -1,0 +1,10 @@
+import canyon from './canyon.glsl?raw';
+import model from './model.glsl?raw';
+import sea from './sea.glsl?raw';
+import water from './water.glsl?raw';
+
+const PARTS: Record<string, string> = { canyon, model, sea, water };
+
+/** Fills in `#include <name>` lines, also inside the parts themselves. */
+export const withParts = (source: string): string =>
+  source.replace(/#include <(\w+)>/g, (line, name: string) => (PARTS[name] ? withParts(PARTS[name]) : line));

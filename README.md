@@ -14,7 +14,7 @@ Everything the page says is in three files in `src/content/`:
 |---|---|
 | `experience.json` | Jobs. Any order works, the page sorts them by date and sizes the canyon to fit. Leave out `end` for a current job. |
 | `projects.json` | Projects, in the order they are shown. |
-| `profile.json` | Name, role, location, the About text and the contact links. |
+| `profile.json` | Name, role, location, the About text, the contact links and the file name of the resume. |
 
 To add a job or a project, add an entry. To remove one, delete it. The layout follows by itself.
 
@@ -24,7 +24,10 @@ resizes and compresses it. `imageFocus` picks the part to keep when it is croppe
 The fields are described in `src/content/types.ts`. A mistake, such as a misspelled field or a missing image, stops the
 build with a message that says where it is.
 
-The resume is `public/David_Ho.pdf`.
+The resume is a PDF in `public/`, named in `profile.json`. The build makes a picture of its first page for the paper
+boat, so replacing the PDF is enough. Leave `resume` out and the boat still sails, but does not open.
+
+Add `"hidden": true` to a job or a project to leave it off the site. It can still be read in this repository.
 
 ## Commands
 
@@ -47,6 +50,7 @@ src/
   scene/        everything behind the text
     Scene.ts          reads the scroll position, moves the camera, draws
     ParticleField.ts  the points, in one draw call
+    sea/              the water, the paper boat and the spray
     stages/           one file per section: shape, camera, color, interaction
     models/           the recipes for the globe, the galaxies and the maps
     shaders/          how points move between shapes
@@ -59,6 +63,9 @@ src/
   shows up in the picker.
 - **The canyon scrolls one pixel per pixel.** The section's height is computed from the years it covers, and every point
   is fixed to the rock. Breaking either of these makes the scroll stutter.
+
+- **The boat floats on the same waves as the points.** The formulas are in `shaders/water.glsl` and again in
+  `sea/water.ts`. A test runs both and compares them.
 
 What keeps it fast:
 

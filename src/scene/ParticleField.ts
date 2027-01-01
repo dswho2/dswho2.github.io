@@ -13,13 +13,11 @@ import { UNITS_PER_YEAR, type Timeline } from '../lib/timeline';
 import { Form, Layer, type ModelAttributes } from './Layer';
 import { POSITION_RANGE, type PointModel } from './models/PointCloud';
 import { Random } from './models/random';
-import canyonShader from './shaders/canyon.glsl?raw';
-import modelShader from './shaders/model.glsl?raw';
+import { MAX_RINGS } from './sea/water';
+import { withParts } from './shaders';
 import fragmentShader from './shaders/particles.frag.glsl?raw';
 import vertexShader from './shaders/particles.vert.glsl?raw';
-import seaShader from './shaders/sea.glsl?raw';
-
-const SHADER_PARTS: Record<string, string> = { sea: seaShader, canyon: canyonShader, model: modelShader };
+import type { SeaStage } from './stages/SeaStage';
 
 /** The points themselves: one draw call that shows two layers and the flight between them. */
 export class ParticleField {
@@ -30,7 +28,7 @@ export class ParticleField {
   /** Draws nothing. Rendering it once sends new models to the GPU before they are needed on screen. */
   private readonly warmUp: Points<BufferGeometry, ShaderMaterial>;
 
-  constructor(side: number, timeline: Timeline) {
+  constructor(side: number, timeline: Timeline, sea: SeaStage['uniforms']) {
     this.count = side * side;
     this.uniforms = {
       time: { value: 0 },
@@ -43,7 +41,7 @@ export class ParticleField {
       rayOrigin: { value: new Vector3() },
       rayDirection: { value: new Vector3(0, 0, -1) },
       rayStrength: { value: 0 },
-      seaPointer: { value: new Vector3() },
+      ...sea,
       seaLow: { value: new Color() },
       seaMiddle: { value: new Color() },
       seaHigh: { value: new Color() },
@@ -55,11 +53,12 @@ export class ParticleField {
     const material = new ShaderMaterial({
       uniforms: this.uniforms,
       defines: {
+        MAX_RINGS,
         STRATA: timeline.strata.length,
         UNITS_PER_YEAR: UNITS_PER_YEAR.toFixed(4),
         POSITION_RANGE: POSITION_RANGE.toFixed(1),
       },
-      vertexShader: vertexShader.replace(/#include <(sea|canyon|model)>/g, (_, part: string) => SHADER_PARTS[part]!),
+      vertexShader: withParts(vertexShader),
       fragmentShader,
       transparent: true,
       depthTest: false,

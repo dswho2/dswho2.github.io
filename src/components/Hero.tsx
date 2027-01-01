@@ -1,14 +1,23 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { Profile } from '../content/types';
 import { useSceneFrame } from '../scene/SceneContext';
+import type { Resume } from '../content/resume';
+import { ResumeLink } from './ResumeLink';
 import { Section } from './Section';
+import { BoatButton } from './BoatButton';
 import { StretchLine } from './StretchLine';
 import styles from './Hero.module.css';
 
 /** Seconds without pointer movement before the letters start to sway by themselves. */
 const IDLE_AFTER = 2.6;
 
-export function Hero({ profile }: { profile: Profile }) {
+interface HeroProps {
+  profile: Profile;
+  resume: Resume | null;
+  onOpenResume(): void;
+}
+
+export function Hero({ profile, resume, onOpenResume }: HeroProps) {
   const { name, role, location } = profile;
   const titleRef = useRef<HTMLDivElement>(null);
   const linesRef = useRef<StretchLine[]>([]);
@@ -59,10 +68,17 @@ export function Hero({ profile }: { profile: Profile }) {
         {role}
         <br />
         {location}
+        {resume && (
+          <>
+            <br />
+            <ResumeLink className={styles.resume} resume={resume} onOpen={onOpenResume} />
+          </>
+        )}
       </p>
       <p className="scene-only" aria-hidden="true">
         Scroll
       </p>
+      {resume && <BoatButton onOpen={onOpenResume} />}
     </Section>
   );
 }

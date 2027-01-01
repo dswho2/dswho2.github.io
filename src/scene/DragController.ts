@@ -1,7 +1,7 @@
 import type { Handle, Point } from './stages/Stage';
 
-/** Movement below this is a click. */
-const DRAG_THRESHOLD = 5; // pixels
+/** Movement below this is a tap. Fingers are less steady than a mouse. */
+const DRAG_THRESHOLD = { mouse: 5, touch: 8 }; // pixels
 /** Interface on top of the scene that should never start a drag. */
 const IGNORED = 'a, [data-no-drag]';
 
@@ -11,6 +11,7 @@ interface ActiveDrag {
   origin: Point;
   last: Point;
   lastTime: number;
+  threshold: number;
   moved: boolean;
 }
 
@@ -27,8 +28,8 @@ export class DragController {
     addEventListener('pointerdown', this.onDown, options);
     addEventListener('pointermove', this.onMove, options);
     addEventListener('pointerup', this.onUp, options);
-    addEventListener('pointercancel', this.onUp, options);
-    addEventListener('blur', () => this.end(), options);
+    addEventListener('pointercancel', this.onCancel, options);
+    addEventListener('blur', this.onCancel, options);
     addEventListener('click', this.onClick, { ...options, capture: true });
     for (const type of ['selectstart', 'dragstart']) {
       addEventListener(type, (event) => this.drag && event.preventDefault(), options);
@@ -40,7 +41,7 @@ export class DragController {
   }
 
   dispose(): void {
-    this.end();
+    this.end('cancel');
     this.listeners.abort();
   }
 
@@ -52,6 +53,8 @@ export class DragController {
 
   private onDown = (event: PointerEvent): void => {
     this.swallowClick = false;
+    // A second finger makes it a pinch, so the first one no longer counts as a tap.
+    if (this.drag) this.drag.moved = true;
     if (event.button !== 0 || this.drag) return;
     const handle = this.handleUnder(event);
     if (!handle) return;
@@ -62,10 +65,11 @@ export class DragController {
       origin: point,
       last: point,
       lastTime: event.timeStamp,
+      threshold: DRAG_THRESHOLD[event.pointerType === 'touch' ? 'touch' : 'mouse'],
       moved: false,
     };
-    handle.turntable.hold();
-    document.body.dataset.cursor = 'grabbing';
+    handle.grab();
+    if (handle.isGrabbable) document.body.dataset.cursor = 'grabbing';
   };
 
   private onMove = (event: PointerEvent): void => {
@@ -76,26 +80,28 @@ export class DragController {
     }
     if (event.pointerId !== drag.pointerId) return;
     const point = { x: event.clientX, y: event.clientY };
-    drag.moved ||= Math.hypot(point.x - drag.origin.x, point.y - drag.origin.y) >= DRAG_THRESHOLD;
+    drag.moved ||= Math.hypot(point.x - drag.origin.x, point.y - drag.origin.y) >= drag.threshold;
     if (!drag.moved) return;
-    const { dx, dy } = drag.handle.toTurn(drag.last, point);
-    drag.handle.turntable.move(dx, dy, Math.max(0.008, (event.timeStamp - drag.lastTime) / 1000));
-    drag.handle.onDrag?.();
+    drag.handle.drag(drag.last, point, Math.max(0.008, (event.timeStamp - drag.lastTime) / 1000));
     drag.last = point;
     drag.lastTime = event.timeStamp;
   };
 
   private onUp = (event: PointerEvent): void => {
-    if (event.pointerId === this.drag?.pointerId) this.end();
+    if (event.pointerId === this.drag?.pointerId) this.end(this.drag.moved ? 'drag' : 'tap');
   };
 
-  private end(): void {
+  private onCancel = (event: Event): void => {
+    if (event instanceof PointerEvent && event.pointerId !== this.drag?.pointerId) return;
+    this.end('cancel');
+  };
+
+  private end(outcome: Parameters<Handle['release']>[0]): void {
     const { drag } = this;
     if (!drag) return;
     this.drag = null;
     this.swallowClick = drag.moved;
-    drag.handle.turntable.release();
-    drag.handle.onRelease?.(drag.moved);
+    drag.handle.release(outcome, drag.last);
     delete document.body.dataset.cursor;
   }
 
@@ -108,7 +114,7 @@ export class DragController {
   };
 
   private hover(event: PointerEvent): void {
-    if (this.handleUnder(event)) document.body.dataset.cursor = 'grab';
+    if (this.handleUnder(event)?.isGrabbable) document.body.dataset.cursor = 'grab';
     else delete document.body.dataset.cursor;
   }
 }

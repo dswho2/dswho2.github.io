@@ -10,11 +10,13 @@ export interface SceneContent {
   profile: Profile;
   projects: readonly Project[];
   timeline: Timeline;
+  /** The address of a picture of the resume, if there is one. */
+  resumePage: string | null;
 }
 
 /** One stage for each section of the page, by the name in its `data-stage` attribute. */
-export const createStages = ({ profile, projects, timeline }: SceneContent) => ({
-  sea: new SeaStage(),
+export const createStages = ({ profile, projects, timeline, resumePage }: SceneContent) => ({
+  sea: new SeaStage(resumePage),
   globe: new GlobeStage(profile),
   canyon: new CanyonStage(timeline),
   galaxy: new GalaxyStage(projects.length),

@@ -4,6 +4,7 @@ import { Observable } from '../../lib/observable';
 import { color } from '../color';
 import { Form, Layer } from '../Layer';
 import { GALAXIES, GALAXY_IDS, type GalaxyId } from '../models/galaxies';
+import { turnHandle } from '../turnHandle';
 import { Turntable } from '../Turntable';
 import { ignoreFailure, type Frame, type Handle, type LoadedModel, type Point, type Stage, type StageContext, type Viewport } from './Stage';
 
@@ -110,15 +111,17 @@ export class GalaxyStage implements Stage {
   }
 
   getHandle(_point: Point, { viewport }: Frame, camera: PerspectiveCamera): Handle {
+    const dial = turnHandle(this.turntable, (from, to) => ({ dx: this.turnBetween(from, to, viewport, camera), dy: 0 }));
     return {
-      turntable: this.turntable,
+      ...dial,
       includesButtons: true,
-      toTurn: (from, to) => ({ dx: this.turnBetween(from, to, viewport, camera), dy: 0 }),
-      onDrag: () => {
+      drag: (...movement) => {
         this.goal = null;
+        dial.drag(...movement);
       },
-      onRelease: (dragged) => {
-        if (dragged) this.settle();
+      release: (outcome, point) => {
+        dial.release(outcome, point);
+        if (outcome !== 'tap') this.settle();
       },
     };
   }

@@ -10,11 +10,13 @@ export interface Profile {
   coordinates: { latitude: number; longitude: number };
   about: string;
   links: Link[];
+  /** The name of a PDF in `public/`. Without one the boat on the first screen does not open. */
+  resume?: string;
 }
 
 export interface Link {
   label: string;
-  /** A full address, `mailto:` included, or the name of a file in `public/`. */
+  /** A full https:// or mailto: address. */
   href: string;
 }
 
@@ -26,6 +28,8 @@ export interface Job {
   /** Leave out for a current job. */
   end?: Month;
   summary: string;
+  /** Leaves it off the site. It can still be read in the public repository. */
+  hidden?: true;
 }
 
 /** A star in the galaxy, in the order of the file. */
@@ -34,9 +38,11 @@ export interface Project {
   /** What sort of thing it is, in two or three words. */
   kind: string;
   summary: string;
-  href: string;
+  href?: string;
   /** A file name in `src/images/projects/`. Any size or shape: the build crops, resizes and compresses it. */
   image?: string;
   /** The part of the image to keep in view when it is cropped to 16:9. Left to right, then top to bottom. */
   imageFocus?: `${number}% ${number}%`;
+  /** Leaves it off the site. It can still be read in the public repository. */
+  hidden?: true;
 }

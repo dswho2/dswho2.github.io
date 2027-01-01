@@ -3,6 +3,7 @@ import { smootherstep } from '../../lib/math';
 import { color } from '../color';
 import { Form, Layer, type ModelAttributes } from '../Layer';
 import { MAP_IDS, type MapId } from '../models/maps';
+import { turnHandle } from '../turnHandle';
 import { Turntable } from '../Turntable';
 import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type StageContext } from './Stage';
 
@@ -61,13 +62,10 @@ export class MapStage implements Stage {
   }
 
   getHandle(_point: Point, { viewport }: Frame): Handle {
-    return {
-      turntable: this.turntable,
-      toTurn: (from, to) => ({
-        dx: ((to.x - from.x) / viewport.height) * 2.2,
-        dy: ((to.y - from.y) / viewport.height) * 1.6,
-      }),
-    };
+    return turnHandle(this.turntable, (from, to) => ({
+      dx: ((to.x - from.x) / viewport.height) * 2.2,
+      dy: ((to.y - from.y) / viewport.height) * 1.6,
+    }));
   }
 
   private cycle(dt: number): void {
