@@ -90,7 +90,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
           ))}
           {strata.map(({ job }, i) => (
             <button
-              key={`${job.company} ${job.start}`}
+              key={i}
               ref={(node) => void (jobRefs.current[i] = node)}
               type="button"
               className={styles.job}
@@ -105,7 +105,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
         </div>
         <ol className={styles.details} data-details>
           {strata.map(({ job }, i) => (
-            <li key={`${job.company} ${job.start}`} className={styles.entry} data-active={i === active}>
+            <li key={i} className={styles.entry} data-active={i === active}>
               <h3>{job.company}</h3>
               <p className={styles.meta}>
                 {job.role}, {formatDates(job)}

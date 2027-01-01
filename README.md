@@ -8,6 +8,15 @@ Built with React, TypeScript, three.js and Vite. The previous version is in
 
 ## Editing the content
 
+The easy way is the page at `/admin/`. It edits jobs, projects, the About text, the links and the resume, shows a
+preview, and saves everything in one commit to `main`, which then goes live by itself.
+
+It asks for a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for this repository
+only, with read and write access to Contents and read access to Actions. The token is kept in the browser tab and
+nowhere else. Anyone can open the page, but without a token it can't do anything.
+
+### By hand
+
 Everything the page says is in three files in `src/content/`:
 
 | File | What it holds |
@@ -49,13 +58,16 @@ Needs Node 22.18 or newer.
 | `npm run dev` | Runs the site locally. |
 | `npm run check` | Lints, tests and builds. |
 | `npm run preview` | Serves the finished build. |
-| `npm run deploy` | Checks, then publishes to GitHub Pages. **This replaces the live site.** |
+
+Every push to `main` is checked and then published by `.github/workflows/site.yml`. In the repository's settings, the
+source under Pages has to be "GitHub Actions".
 
 ## How it works
 
 ```
 src/
   content/      what the page says, and the checks on it
+  admin/        the page at /admin/
   components/   the sections of the page
   game/         the daily game on the globe
   lib/          dates, the timeline, small helpers
