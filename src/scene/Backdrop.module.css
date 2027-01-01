@@ -1,0 +1,30 @@
+.canvas {
+  display: none;
+}
+
+:global(.scene) .canvas {
+  position: fixed;
+  display: block;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.9s ease-out;
+}
+
+:global(.scene) .canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+.page {
+  position: relative;
+}
+
+/* Lets the pointer reach the scene through the text. */
+:global(.scene) .page {
+  pointer-events: none;
+}
+
+:global(.scene) .page :is(a, button) {
+  pointer-events: auto;
+}

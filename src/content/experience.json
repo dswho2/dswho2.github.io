@@ -1,0 +1,38 @@
+{
+  "jobs": [
+    {
+      "company": "Avoma",
+      "role": "Backend engineer",
+      "start": "2026-02",
+      "summary": "Led AI file generation from PRD to launch in one month, for a chat product with 1.3K daily users. Cut a key endpoint from 2.7s to 350ms."
+    },
+    {
+      "company": "Holor Technology",
+      "role": "R&D software engineer",
+      "start": "2024-06",
+      "end": "2026-02",
+      "summary": "Built the web platform that replaced SSH access to simulation servers. First author of a paper on a new electromagnetic simulation method."
+    },
+    {
+      "company": "Holor Technology",
+      "role": "Application engineer",
+      "start": "2023-06",
+      "end": "2023-08",
+      "summary": "Wrote simulation procedures for a 3D parasitic extraction tool, improving design validation accuracy by 10%."
+    },
+    {
+      "company": "Holor Technology",
+      "role": "Software engineer intern",
+      "start": "2022-06",
+      "end": "2022-08",
+      "summary": "Cleaned and analyzed simulation data with pandas and scikit-learn to support research on a new numerical method."
+    },
+    {
+      "company": "Google",
+      "role": "CS Research Mentorship Program",
+      "start": "2021-09",
+      "end": "2021-12",
+      "summary": "Built PyTorch models on real-world datasets and presented research on physics-based deep learning."
+    }
+  ]
+}

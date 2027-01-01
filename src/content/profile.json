@@ -1,0 +1,31 @@
+{
+  "name": [
+    "David",
+    "Ho"
+  ],
+  "role": "Software engineer",
+  "location": "Palo Alto, CA",
+  "coordinates": {
+    "latitude": 37.44,
+    "longitude": -122.14
+  },
+  "about": "I’m a backend engineer at Avoma, where I build AI products. I came to software through computational physics and computer science at the University of Illinois, and I work across machine learning, web development and the systems behind them.",
+  "links": [
+    {
+      "label": "davidsw.ho02@gmail.com",
+      "href": "mailto:davidsw.ho02@gmail.com"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://linkedin.com/in/dswho2"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/dswho2"
+    },
+    {
+      "label": "Resume",
+      "href": "David_Ho.pdf"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+.picker {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: calc(4vh + var(--browser-bar));
+  left: calc(var(--gutter) - 10px);
+  display: flex;
+  gap: 6px;
+  cursor: default;
+}
+
+.picker button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 12px 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 16px;
+  color: #cfd3e6;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+
+.picker button:hover {
+  background: #ffffff14;
+  color: #fff;
+}
+
+.picker button[aria-pressed='true'] {
+  background: #ffffff24;
+  font-weight: 650;
+  color: #fff;
+}
+
+.picker canvas {
+  width: 56px;
+  height: 32px;
+}
+
+@media (min-width: 801px) and (max-width: 1180px) {
+  .picker canvas {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .picker {
+    right: 0;
+    bottom: calc(14px + var(--browser-bar));
+    left: 0;
+    padding: 0 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .picker button {
+    flex: none;
+  }
+}

@@ -1,25 +1,81 @@
-# Personal Portfolio Website
+# dswho2.github.io
 
-A personal portfolio built using **React**, **TypeScript**, and **Tailwind CSS** to highlight my projects, skills, and experience. Hosted on **GitHub Pages** for seamless access.
+My portfolio. One cloud of about 280,000 points takes a different shape behind every section: a sea, a globe, a canyon
+wall whose layers are jobs, galaxies whose stars are projects, and maps from League of Legends.
 
-## Project Overview
+Built with React, TypeScript, three.js and Vite. The previous version is in
+[website_v2](https://github.com/dswho2/website_v2).
 
-This portfolio website showcases my skills, projects, and experience as a software engineer. It is a single-page application built with React and TypeScript, styled using Tailwind CSS for a responsive and modern design. The site is deployed on GitHub Pages, making it easily accessible from anywhere.
+## Editing the content
 
-![Website image](https://github.com/dswho2/dswho2.github.io/blob/main/src/images/personal_website.png)
+Everything the page says is in three files in `src/content/`:
 
-## Technologies Used
+| File | What it holds |
+|---|---|
+| `experience.json` | Jobs. Any order works, the page sorts them by date and sizes the canyon to fit. Leave out `end` for a current job. |
+| `projects.json` | Projects, in the order they are shown. |
+| `profile.json` | Name, role, location, the About text and the contact links. |
 
-- **React**: For building a dynamic, component-based user interface.
-- **TypeScript**: To add type safety and enhance code maintainability.
-- **Tailwind CSS**: For responsive and utility-first styling.
-- **GitHub Pages**: For seamless hosting and deployment.
-- **Node.js**: Used for build automation tasks.
+To add a job or a project, add an entry. To remove one, delete it. The layout follows by itself.
 
-## Features
+For a project image, put any PNG, JPEG or WebP in `src/images/projects/` and write its file name in `image`. The build
+resizes and compresses it. `imageFocus` picks the part to keep when it is cropped to 16:9, for example `"50% 30%"`.
 
-- **Responsive Design**: The layout adjusts seamlessly between desktop and mobile views.
-- **Smooth Scrolling**: Navigation links scroll smoothly to different sections of the page.
-- **Dynamic Sections**: Showcases sections such as About, Projects, Experience, and Contact.
-- **Custom Animations**: Hover effects and smooth animations for a polished user experience.
-- **GitHub & LinkedIn Links**: Icons linking to professional profiles for easy contact.
+The fields are described in `src/content/types.ts`. A mistake, such as a misspelled field or a missing image, stops the
+build with a message that says where it is.
+
+The resume is `public/David_Ho.pdf`.
+
+## Commands
+
+Needs Node 22.18 or newer.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the site locally. |
+| `npm run check` | Lints, tests and builds. |
+| `npm run preview` | Serves the finished build. |
+| `npm run deploy` | Checks, then publishes to GitHub Pages. **This replaces the live site.** |
+
+## How it works
+
+```
+src/
+  content/      what the page says, and the checks on it
+  components/   the sections of the page
+  lib/          dates, the timeline, small helpers
+  scene/        everything behind the text
+    Scene.ts          reads the scroll position, moves the camera, draws
+    ParticleField.ts  the points, in one draw call
+    stages/           one file per section: shape, camera, color, interaction
+    models/           the recipes for the globe, the galaxies and the maps
+    shaders/          how points move between shapes
+    data/             coastlines and map outlines, in compact binary files
+```
+
+- **Stages.** Each section names its background in `data-stage`. A stage says what to draw, and `Scene` blends from one
+  to the next as you scroll. To add a section, write a stage and list it in `scene/stages/index.ts`.
+- **Galaxies.** To add one, copy a file in `models/galaxies/`, change the recipe and list it in `index.ts`. It then
+  shows up in the picker.
+- **The canyon scrolls one pixel per pixel.** The section's height is computed from the years it covers, and every point
+  is fixed to the rock. Breaking either of these makes the scroll stutter.
+
+What keeps it fast:
+
+- The text is in the HTML, and the scene's code loads after it.
+- Models are built in a web worker, nearest section first.
+- React does not render during scrolling. Moving labels are updated directly, from measurements taken in advance.
+- When frames run late, the resolution goes down first and then the number of points.
+
+Without WebGL 2 or JavaScript the site is a plain page with the same content. With reduced motion, the scene only
+changes when you scroll or click.
+
+## Data
+
+Land, coastlines and borders come from [Natural Earth](https://www.naturalearthdata.com/) 1:50m, which is public domain.
+`npm run data:earth` rebuilds them. The galaxies are modeled on the shapes of the real ones, not on survey data.
+
+The outlines of Summoner's Rift and the Twisted Treeline were traced from in-game minimaps. This site isn't endorsed by
+Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing
+Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games,
+Inc.

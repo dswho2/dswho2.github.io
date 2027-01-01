@@ -1,0 +1,282 @@
+.projects {
+  position: relative;
+  padding: 12vh var(--gutter) 0;
+}
+
+.heading {
+  margin-bottom: 4vh;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 7vh 40px;
+}
+
+/* With the scene: one pinned screen, with room to scroll past it. */
+:global(.scene) .projects {
+  min-height: 210lvh;
+  padding: 0;
+}
+
+:global(.scene) .heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:global(.scene) .anchor {
+  top: 33lvh;
+}
+
+:global(.scene) .pin {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* Darkens the strip under the picker. */
+:global(.scene) .pin::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(170px + var(--browser-bar));
+  background: linear-gradient(#05060d00, #05060de6 62%);
+  pointer-events: none;
+}
+
+:global(.scene) .details {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(4vh + 84px + var(--browser-bar));
+  left: var(--gutter);
+  width: min(460px, 86vw);
+}
+
+/* Shade, so that the text stays readable when stars pass behind it. */
+:global(.scene) .details::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -90px -130px -120px -30vw;
+  background: radial-gradient(closest-side, #05060dd9, transparent);
+  pointer-events: none;
+}
+
+/* All entries share one cell, so the buttons below them stay put. */
+:global(.scene) .entries {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+:global(.scene) .entry {
+  grid-area: 1 / 1;
+}
+
+:global(.scene) .entry:not([data-active='true']) {
+  visibility: hidden;
+}
+
+:global(.scene) .entry[data-active='true'] img {
+  animation: arrive 0.45s ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.scene) .entry[data-active='true'] img {
+    animation: none;
+  }
+}
+
+.stepper {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper > span {
+  min-width: 4em;
+  text-align: center;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid #ffffff6b;
+  border-radius: 50%;
+  background: #05060dcc;
+  cursor: pointer;
+}
+
+.stepper button:hover {
+  background: #fff;
+  color: #05060d;
+}
+
+.stepper svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.galaxyName {
+  --shade: #05060d;
+
+  position: absolute;
+  z-index: 2;
+  top: 96px;
+  right: var(--gutter);
+  text-align: right;
+  color: #cfd3e6;
+  text-shadow: 0 0 8px var(--shade), 0 0 14px var(--shade);
+  pointer-events: none;
+}
+
+.galaxyName b {
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.star {
+  --shade: #05060d;
+
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  height: 44px;
+  margin: -22px 0 0 -12px;
+  padding: 0 12px 0 24px;
+  border: 0;
+  background: none;
+  font-size: 17px;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 5px var(--shade), 0 0 5px var(--shade), 0 0 10px var(--shade), 0 0 14px var(--shade);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  transition: opacity 0.25s;
+}
+
+.star::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0 #fff0, 0 0 14px 3px #fff9;
+  transition: box-shadow 0.3s;
+}
+
+.star[data-side='left'] {
+  margin-left: 12px;
+  padding: 0 24px 0 12px;
+  translate: -100% 0;
+}
+
+.star[data-side='left']::before {
+  right: 7px;
+  left: auto;
+}
+
+.star:hover {
+  z-index: 3;
+}
+
+.star:hover::before {
+  box-shadow: 0 0 0 5px #05060d99, 0 0 0 6.5px #fff;
+}
+
+.star[aria-pressed='true'] {
+  padding-left: 32px;
+  font-weight: 650;
+}
+
+.star[aria-pressed='true'][data-side='left'] {
+  padding: 0 32px 0 12px;
+}
+
+.star[aria-pressed='true']::before {
+  box-shadow: 0 0 0 6px #05060d99, 0 0 0 8px #fff, 0 0 30px 8px #fff8;
+}
+
+.star[data-state='dot']:not(:hover, :focus-visible) {
+  color: transparent;
+  text-shadow: none;
+}
+
+.star[data-state='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 801px) and (max-height: 740px) {
+  .star {
+    font-size: 16px;
+  }
+
+  .stepper {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 800px) {
+  :global(.scene) .details {
+    bottom: calc(84px + var(--browser-bar));
+    width: calc(100vw - 2 * var(--gutter));
+  }
+
+  :global(.scene) .entries {
+    align-items: end;
+  }
+
+  .stepper {
+    margin-top: 12px;
+  }
+
+  .star {
+    font-size: 15.5px;
+  }
+
+  .galaxyName {
+    top: 64px;
+    font-size: 15px;
+  }
+
+  .galaxyName b {
+    font-size: 18px;
+  }
+}

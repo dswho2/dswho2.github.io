@@ -1,0 +1,68 @@
+.content {
+  font-size: 20px;
+}
+
+:global(.scene) .content {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  max-width: none;
+}
+
+/* Without scripts nobody draws the big letters, so the plain heading takes their place. */
+:global(:root:not(.scene)) .name:has(+ .title svg:empty) {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-top: 6vh;
+  font-size: clamp(64px, 14vw, 180px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  clip-path: none;
+}
+
+:global(:root:not(.scene)) .title:has(svg:empty) {
+  display: none;
+}
+
+.title svg {
+  display: block;
+  width: 100%;
+  height: min(25vh, 23vw);
+  overflow: hidden;
+}
+
+.title svg + svg {
+  margin-top: 1.4vh;
+}
+
+.title {
+  margin-bottom: 6vh;
+}
+
+/* Centered on the screen, a little above the middle. */
+:global(.scene) .title {
+  position: fixed;
+  z-index: -1;
+  top: calc(45.5svh - min(25.7vh, 23.7vw));
+  left: 4vw;
+  width: 92vw;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 50% 60%;
+}
+
+@media (max-width: 800px) {
+  .content {
+    font-size: 17px;
+  }
+
+  .title svg {
+    height: 17vh;
+  }
+
+  :global(.scene) .title {
+    top: calc(45.5svh - 17.7vh);
+  }
+}

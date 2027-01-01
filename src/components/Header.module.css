@@ -1,0 +1,42 @@
+.header {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 3.4vw;
+  font-weight: 500;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -40px;
+  background: linear-gradient(#0009, #0000);
+  pointer-events: none;
+}
+
+.header a {
+  padding: 9px 0;
+  text-decoration: none;
+}
+
+.header a:hover {
+  text-decoration: underline;
+}
+
+.header nav {
+  display: flex;
+  gap: 28px;
+}
+
+@media (max-width: 800px) {
+  .header {
+    padding: 8px 16px;
+  }
+
+  .header nav {
+    gap: 18px;
+  }
+}

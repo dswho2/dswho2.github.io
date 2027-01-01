@@ -1,0 +1,30 @@
+:global(.scene) .contact {
+  min-height: 108lvh;
+  overflow: clip;
+}
+
+.heading {
+  margin-bottom: 18px;
+  font-size: clamp(46px, 7.2vw, 118px);
+  font-weight: 300;
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+  font-size: clamp(19px, 1.8vw, 27px);
+}
+
+/* Shade, so that the text stays readable on a bright map. */
+:global(.scene) .content::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -16vw -18vh -20vw;
+  height: 78vh;
+  background: radial-gradient(closest-side, #050a10e0 20%, #050a1000);
+}

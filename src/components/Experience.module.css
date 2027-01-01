@@ -1,0 +1,199 @@
+.work {
+  position: relative;
+  padding: 12vh var(--gutter) 0;
+}
+
+.heading {
+  margin-bottom: 4vh;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+}
+
+.entry + .entry {
+  margin-top: 6vh;
+}
+
+.entry h3 {
+  margin-bottom: 12px;
+  font-size: clamp(36px, 5.2vw, 84px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.entry p {
+  max-width: 36em;
+}
+
+.entry .meta {
+  margin-bottom: 8px;
+  color: var(--soft);
+}
+
+/* With the scene: one pinned screen, and a section exactly as tall as the rock. See canyonSectionScreens. */
+:global(.scene) .work {
+  height: calc(var(--screens-landscape) * 100lvh);
+  padding: 0;
+}
+
+:global(.scene) .heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:global(.scene) .anchor {
+  top: 12lvh;
+}
+
+:global(.scene) .pin {
+  --presence: 0;
+
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+:global(.scene) .details {
+  position: absolute;
+  bottom: calc(9vh + var(--browser-bar));
+  left: var(--gutter);
+  display: grid;
+  align-items: end;
+  width: min(440px, 32vw);
+  opacity: var(--presence);
+  isolation: isolate;
+}
+
+/* All entries share one cell, so the block is as tall as the longest one and never jumps. */
+:global(.scene) .entry {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+:global(.scene) .entry:not([data-active='true']) {
+  visibility: hidden;
+}
+
+.axis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  background: var(--soft);
+  opacity: calc(var(--presence) * 0.55);
+  transform-origin: 0 0;
+}
+
+.year {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: -10px 0 0 -62px;
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+  opacity: var(--presence);
+}
+
+.year::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 44px;
+  width: 18px;
+  border-top: 1px solid var(--soft);
+}
+
+.job {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 130px;
+  margin-left: -3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: var(--presence);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--soft);
+  transition: background 0.3s;
+}
+
+.label {
+  --shade: #190a07;
+
+  position: absolute;
+  top: -22px;
+  left: 20px;
+  line-height: 44px;
+  color: var(--soft);
+  text-shadow: 0 0 5px var(--shade), 0 0 5px var(--shade), 0 0 10px var(--shade), 0 0 16px var(--shade);
+  transition: color 0.3s;
+}
+
+.job:hover .label {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.job[aria-pressed='true'] .bar {
+  background: #fff;
+}
+
+.job[aria-pressed='true'] .label {
+  font-weight: 650;
+  color: #fff;
+}
+
+@media (orientation: portrait) {
+  :global(.scene) .work {
+    height: calc(var(--screens-portrait) * 100lvh);
+  }
+
+  /* The timeline ends where the details begin. */
+  :global(.scene) .details::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -70px calc(-1 * var(--gutter)) -50vh;
+    background: linear-gradient(#190a0700, #190a07f2 80px);
+  }
+}
+
+@media (max-width: 800px) {
+  .entry h3 {
+    font-size: 42px;
+  }
+
+  :global(.scene) .details {
+    bottom: calc(5vh + var(--browser-bar));
+    width: calc(100vw - 2 * var(--gutter));
+  }
+}

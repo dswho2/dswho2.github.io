@@ -1,0 +1,94 @@
+@import '@fontsource-variable/hanken-grotesk';
+
+:root {
+  --ink: #ffeee4;
+  --soft: #e3bfb3;
+  --ground: #1a060b;
+  --gutter: 5vw;
+  /* On phones the browser bar covers this much of the full height. Keeps pinned text above it. */
+  --browser-bar: calc(100lvh - 100svh);
+
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --gutter: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 18px/1.5 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+
+body[data-cursor='grab'] {
+  cursor: grab;
+}
+
+body[data-cursor='grabbing'],
+body[data-cursor='grabbing'] * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.24em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Only makes sense on top of the scene. */
+:root:not(.scene) .scene-only {
+  display: none;
+}

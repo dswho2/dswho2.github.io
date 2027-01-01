@@ -1,0 +1,41 @@
+.content {
+  font-size: clamp(25px, 2.9vw, 46px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+:global(.scene) .about {
+  min-height: 210lvh;
+}
+
+:global(.scene) .content {
+  justify-content: center;
+  width: min(780px, 50vw);
+  max-width: none;
+  margin-left: auto;
+  padding-bottom: 0;
+}
+
+.home {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 0 6px #03101c, 0 0 6px #03101c, 0 0 12px #03101c;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .content {
+    font-size: 24px;
+  }
+
+  :global(.scene) .content {
+    justify-content: flex-end;
+    width: auto;
+    padding-bottom: calc(8vh + var(--browser-bar));
+  }
+}
