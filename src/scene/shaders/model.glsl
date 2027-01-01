@@ -15,6 +15,14 @@ Dot resting(Layer layer, vec4 point, vec4 color) {
     p.z += .18 * cos(time * .25 + p.x * 2.);
   } else if (behavior == BEHAVIOR_WATER) {
     brightness *= .6 + .75 * noise(p.xz * 5.5 + vec2(time * .5, -time * .5));
+  } else if (behavior == BEHAVIOR_BORDER) {
+    brightness *= layer.borders;
+  }
+  if (layer.pulse.w >= 0. && length(p) < 2.5) {
+    float front = (acos(clamp(dot(normalize(p), layer.pulse.xyz), -1., 1.)) - layer.pulse.w) * 8.;
+    float glow = exp(-front * front) * smoothstep(1.9, .2, layer.pulse.w) * step(.001, brightness);
+    p *= 1. + glow * .055;
+    brightness += glow * .75;
   }
   return Dot(p, brightness, color.rgb, 1.);
 }

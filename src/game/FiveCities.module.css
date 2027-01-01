@@ -1,0 +1,319 @@
+.game {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  color: #eafcf6;
+  pointer-events: none;
+  animation: appear 0.5s 0.35s backwards;
+}
+
+/* Shade behind the text. */
+.game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #03101cf0, #03101c99 26vw, #03101c00 42vw),
+    linear-gradient(#03101ce0, #03101c00 110px);
+}
+
+/* The page behind steps aside and holds still. Its scrollbar keeps its place, so that nothing shifts. */
+:global(:root):has(.game) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+:global(:root):has(.game) body {
+  touch-action: none;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 3.4vw;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.bar b {
+  font-weight: 650;
+}
+
+.bar button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.bar button:hover {
+  text-decoration-thickness: 2px;
+}
+
+.panel {
+  position: absolute;
+  bottom: 9vh;
+  left: 5vw;
+  width: min(370px, 31vw);
+  outline: none;
+  text-shadow: 0 0 12px #03101c, 0 0 20px #03101c;
+  pointer-events: auto;
+}
+
+.panel h2 {
+  font-size: clamp(40px, 4.7vw, 76px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 22px;
+}
+
+.steps li {
+  width: 44px;
+  padding-top: 9px;
+  border-top: 3px solid #ffffff38;
+  color: #a9d3dc;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps li[data-state] {
+  color: #fff;
+}
+
+.steps li[data-state='now'] {
+  border-color: #e9ffe8;
+}
+
+.steps li[data-state='done'] {
+  border-color: #57c2d6;
+}
+
+.label {
+  margin-bottom: 6px;
+  color: #a9d3dc;
+  font-size: 20px;
+}
+
+.country {
+  margin-top: 10px;
+  color: #a9d3dc;
+  font-size: 20px;
+}
+
+.points {
+  margin: 14px 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.points b {
+  font-weight: 650;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.total {
+  margin-left: -0.04em;
+  font-size: clamp(84px, 10vw, 168px);
+  font-weight: 300;
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rounds {
+  max-width: min(310px, 24vw);
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rounds li {
+  display: grid;
+  grid-template-columns: 1fr auto 3.4em;
+  gap: 14px;
+  padding: 7px 0;
+  border-top: 1px solid #ffffff26;
+}
+
+.rounds span {
+  color: #a9d3dc;
+}
+
+.rounds b {
+  font-weight: 600;
+  text-align: right;
+}
+
+.countdown {
+  margin-top: 14px;
+  color: #a9d3dc;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marks the middle of the globe while it is turned with the arrow keys. */
+.aim {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.aim[data-shown='false'],
+.game[data-phase='end'] .aim {
+  display: none;
+}
+
+.aim::before,
+.aim::after {
+  content: '';
+  position: absolute;
+  background: #fff;
+}
+
+.aim::before {
+  inset: -17px -1px;
+}
+
+.aim::after {
+  inset: -1px -17px;
+}
+
+.zoom {
+  position: absolute;
+  right: 3.4vw;
+  bottom: 9vh;
+  display: grid;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.zoom button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid #ffffff6b;
+  border-radius: 50%;
+  background: #03101ccc;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom button:hover {
+  background: #e9ffe8;
+  color: #03202f;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 800px) {
+  .game::before {
+    background:
+      linear-gradient(#03101cf0 60px, #03101c00 190px),
+      linear-gradient(0deg, #03101cfa 150px, #03101cc0 230px, #03101c00 330px);
+  }
+
+  .game[data-phase='end']::before {
+    background: none;
+  }
+
+  .bar {
+    padding: 8px 18px;
+  }
+
+  .panel {
+    right: 18px;
+    bottom: calc(22px + var(--browser-bar));
+    left: 18px;
+    width: auto;
+  }
+
+  .panel h2 {
+    font-size: 42px;
+  }
+
+  .steps {
+    position: fixed;
+    top: 60px;
+    right: 18px;
+    left: 18px;
+    margin: 0;
+  }
+
+  .steps li {
+    flex: 1;
+  }
+
+  .label {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .country {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+
+  .fact {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .actions {
+    margin-top: 14px;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  .total {
+    font-size: 92px;
+  }
+
+  .rounds {
+    max-width: none;
+    margin-top: 12px;
+  }
+
+  .rounds li {
+    padding: 5px 0;
+    font-size: 16px;
+  }
+
+  .zoom {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game {
+    animation: none;
+  }
+}

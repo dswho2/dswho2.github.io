@@ -1,0 +1,36 @@
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-shadow: 0 0 6px #03101c, 0 0 6px #03101c, 0 0 12px #03101c, 0 0 12px #03101c;
+  opacity: 0;
+}
+
+.tag > span {
+  display: inline-block;
+  animation: appear 0.2s backwards;
+}
+
+.guess {
+  color: #ffb097;
+}
+
+.answer {
+  color: #fff6cf;
+  font-size: 18px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag > span {
+    animation: none;
+  }
+}

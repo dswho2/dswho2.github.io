@@ -60,6 +60,15 @@ ul {
   list-style: none;
 }
 
+/* While the game or the resume has the scene, the page steps aside. */
+.scene :is(main, header) {
+  transition: opacity 0.4s;
+}
+
+.scene :is(main, header)[inert] {
+  opacity: 0;
+}
+
 a {
   color: inherit;
   text-underline-offset: 0.24em;

@@ -14,6 +14,10 @@ struct Layer {
   // 1 hides the far side of a sphere.
   float occlude;
   float reveal;
+  // Brightness of country borders.
+  float borders;
+  // A ring of light that spreads over a sphere: the direction it started from, and its angle. Below 0 there is none.
+  vec4 pulse;
 };
 
 // Place in a square from -1 to 1, a size variation, and a random number that staggers every transition.
@@ -37,6 +41,7 @@ const float BEHAVIOR_FIXED = 1.;
 const float BEHAVIOR_SNOW = 2.;
 const float BEHAVIOR_MIST = 3.;
 const float BEHAVIOR_WATER = 4.;
+const float BEHAVIOR_BORDER = 5.;
 
 struct Dot {
   vec3 position;

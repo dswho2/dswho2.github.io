@@ -1,0 +1,235 @@
+import { useEffect, useRef, useState } from 'react';
+import button from '../components/Button.module.css';
+import type { Scene } from '../scene/Scene';
+import { useSceneFrame } from '../scene/SceneContext';
+import type { City } from './cities';
+import { CountUp } from './CountUp';
+import { untilTomorrow } from './daily';
+import styles from './FiveCities.module.css';
+import { GlobeTags, type Tag } from './GlobeTags';
+import { FULL_SCORE, shareText, totalOf, WEIGHTS, type Result } from './score';
+import { useGame, type Game } from './useGame';
+import { useGlobeControls, useGlobeMarks } from './useGlobe';
+
+interface FiveCitiesProps {
+  scene: Scene;
+  onClose(): void;
+}
+
+/** Find five cities on the globe. The same five for everyone, and a new set each day. */
+export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
+  const game = useGame();
+  const { phase, round, results } = game;
+  const [isUsingKeys, setIsUsingKeys] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const aimRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const { globe } = scene.stages;
+    scene.settleOn('globe');
+    globe.setPlaying(true);
+    return () => {
+      globe.setPlaying(false);
+      scene.invalidate();
+    };
+  }, [scene]);
+
+  // Each step has its own button, so the focus returns to the panel, from where Enter works too.
+  useEffect(() => panelRef.current!.focus({ preventScroll: true }), [phase, round]);
+
+  useGlobeMarks(scene, game);
+  useGlobeControls(scene, {
+    onPlace: game.movePin,
+    onConfirm: phase === 'ask' ? game.lockIn : phase === 'reveal' ? game.next : () => undefined,
+    onClose,
+    onKeys: setIsUsingKeys,
+  });
+  useSceneFrame(({ stages }) => {
+    const { x, y } = stages.globe.screen;
+    aimRef.current!.style.transform = `translate(${x}px, ${y}px)`;
+  });
+
+  const zoomBy = (factor: number) => {
+    scene.stages.globe.zoomBy(factor);
+    scene.invalidate();
+  };
+
+  return (
+    <div className={styles.game} data-phase={phase} role="region" aria-label="Five Cities game">
+      <div className={styles.bar} data-no-drag>
+        <b>Five Cities</b>
+        <button type="button" onClick={onClose}>
+          Back to site
+        </button>
+      </div>
+      <GlobeTags key={`${phase} ${round}`} tags={tagsFor(game)} />
+      <div ref={aimRef} className={styles.aim} data-shown={isUsingKeys} aria-hidden="true" />
+      <div ref={panelRef} className={styles.panel} tabIndex={-1} aria-live="polite" data-no-drag>
+        {phase !== 'end' && <Steps game={game} />}
+        {phase === 'ask' && <Question city={game.cities[round]!} hasPin={game.pin !== null} onLockIn={game.lockIn} />}
+        {phase === 'reveal' && <Answer result={results[round]!} isLast={round === WEIGHTS.length - 1} onNext={game.next} />}
+        {phase === 'end' && <Score game={game} />}
+      </div>
+      <div className={styles.zoom} data-no-drag>
+        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.5)}>
+          +
+        </button>
+        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}>
+          −
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function tagsFor({ phase, round, results }: Game): Tag[] {
+  if (phase === 'ask') return [];
+  if (phase === 'end') {
+    return results.map(({ city }, i) => ({ label: city.name, kind: 'answer', place: city, delay: 1 + i * 0.35 }));
+  }
+  const { city, guess } = results[round]!;
+  return [
+    { label: 'You', kind: 'guess', place: guess, delay: 0 },
+    { label: city.name, kind: 'answer', place: city, delay: 1.5 },
+  ];
+}
+
+function Steps({ game: { results, round } }: { game: Game }) {
+  return (
+    <ol className={styles.steps} aria-label="Progress">
+      {WEIGHTS.map((weight, i) => {
+        const result = results[i];
+        return (
+          <li key={i} data-state={result ? 'done' : i === round ? 'now' : undefined}>
+            {result ? result.points * weight : `×${weight}`}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Question({ city, hasPin, onLockIn }: { city: City; hasPin: boolean; onLockIn(): void }) {
+  return (
+    <>
+      <p className={styles.label}>Find</p>
+      <h2>{city.name}</h2>
+      <p className={styles.country}>{city.country}</p>
+      <p className={styles.actions}>
+        <button type="button" className={button.button} disabled={!hasPin} onClick={onLockIn}>
+          {hasPin ? 'Lock it in' : 'Tap the globe to guess'}
+        </button>
+      </p>
+    </>
+  );
+}
+
+const wikipediaUrl = ({ name, article = name }: City) =>
+  `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replaceAll(' ', '_'))}`;
+
+function Answer({ result, isLast, onNext }: { result: Result; isLast: boolean; onNext(): void }) {
+  const { city, miles, points, weight } = result;
+  return (
+    <>
+      <p className={styles.label}>
+        {city.name}, {city.country}
+      </p>
+      <h2>
+        <CountUp to={miles} duration={1500} suffix=" mi" /> away
+      </h2>
+      <p className={styles.points}>
+        <b>{points}</b>
+        {weight > 1 && (
+          <>
+            {` × ${weight} = `}
+            <b>{points * weight}</b>
+          </>
+        )}{' '}
+        {points * weight === 1 ? 'point' : 'points'}
+      </p>
+      <p className={styles.fact}>
+        {city.fact}{' '}
+        <a href={wikipediaUrl(city)} target="_blank" rel="noopener noreferrer" aria-label={`Read more about ${city.name}`}>
+          Read more
+        </a>
+      </p>
+      <p className={styles.actions}>
+        <button type="button" className={button.button} onClick={onNext}>
+          {isLast ? 'See your score' : 'Next city'}
+        </button>
+      </p>
+    </>
+  );
+}
+
+function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
+  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText(day, results, new URL('game/', document.baseURI).href));
+      setCopied('yes');
+    } catch {
+      setCopied('failed');
+    }
+  };
+  return (
+    <>
+      <p className={styles.total}>
+        <CountUp to={totalOf(results)} duration={1400} />
+      </p>
+      <p className={styles.country}>
+        out of {FULL_SCORE.toLocaleString('en-US')}
+        {streak > 1 && `, ${streak} days in a row`}
+      </p>
+      <ol className={styles.rounds}>
+        {results.map(({ city, miles, points, weight }) => (
+          <li key={city.name}>
+            {city.name}
+            <span>{Math.round(miles).toLocaleString('en-US')} mi</span>
+            <b>{points * weight}</b>
+          </li>
+        ))}
+      </ol>
+      <Tomorrow onNewDay={newDay}>
+        <button type="button" className={button.button} onClick={() => void copy()}>
+          {{ no: 'Copy score', yes: 'Copied', failed: 'Copying is blocked here' }[copied]}
+        </button>
+      </Tomorrow>
+    </>
+  );
+}
+
+const clock = (milliseconds: number) => {
+  const seconds = Math.ceil(milliseconds / 1000);
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':');
+};
+
+/** Counts down to the next five, and offers them once they are there. */
+function Tomorrow({ onNewDay, children }: { onNewDay(): void; children: React.ReactNode }) {
+  const [midnight] = useState(() => Date.now() + untilTomorrow(new Date()));
+  const [left, setLeft] = useState(() => midnight - Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setLeft(midnight - Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [midnight]);
+
+  return (
+    <>
+      <p className={styles.actions}>
+        {children}
+        {left <= 0 && (
+          <button type="button" className={button.button} onClick={onNewDay}>
+            Play the next five
+          </button>
+        )}
+      </p>
+      {left > 0 && (
+        <p className={styles.countdown} role="timer" aria-live="off">
+          Next five in {clock(left)}
+        </p>
+      )}
+    </>
+  );
+}

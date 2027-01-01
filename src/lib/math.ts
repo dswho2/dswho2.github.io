@@ -13,3 +13,5 @@ export const damping = (rate: number, dt: number): number => 1 - Math.exp(-rate 
 export const wrapAngle = (angle: number): number => angle - TAU * Math.round(angle / TAU);
 
 export const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
+
+export const toDegrees = (radians: number): number => (radians * 180) / Math.PI;

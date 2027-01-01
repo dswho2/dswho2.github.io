@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type RefObject } from 'react';
 import type { Profile } from '../content/types';
 import { clamp } from '../lib/math';
 import { useSceneFrame } from '../scene/SceneContext';
@@ -7,9 +7,13 @@ import styles from './About.module.css';
 
 const UNREAD = 0.22;
 
+interface AboutProps {
+  profile: Profile;
+  textRef: RefObject<HTMLParagraphElement | null>;
+}
+
 /** The words light up as the section scrolls by. */
-export function About({ profile }: { profile: Profile }) {
-  const textRef = useRef<HTMLParagraphElement>(null);
+export function About({ profile, textRef }: AboutProps) {
   const homeRef = useRef<HTMLSpanElement>(null);
   const words = profile.about.split(' ');
 
@@ -21,7 +25,7 @@ export function About({ profile }: { profile: Profile }) {
     });
 
     const { home } = scene.stages.globe;
-    const visibility = clamp((home.facing - 0.12) * 5) * scene.presence('globe');
+    const visibility = clamp((home.facing - 0.12) * 5) * scene.presence('globe') * (1 - scene.stages.globe.focus);
     const { style } = homeRef.current!;
     style.opacity = visibility.toFixed(2);
     if (!visibility) return;

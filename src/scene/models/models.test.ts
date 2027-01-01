@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeLines, decodeRuns, encodeLines, encodeRuns } from '../data/codec';
-import { buildEarth, toSphere } from './earth';
+import { buildEarth, toPlace, toSphere } from './earth';
 import { GALAXIES, GALAXY_IDS } from './galaxies';
 import { buildGalaxy } from './galaxies/build';
 import { buildHowlingAbyss } from './maps/howlingAbyss';
@@ -75,8 +75,11 @@ describe('the land mask', () => {
   });
 
   it('puts north up and east to the right', () => {
-    expect(toSphere(90, 0, 1)[1]).toBeCloseTo(1);
-    expect(toSphere(0, 90, 1)[0]).toBeCloseTo(1);
+    expect(toSphere({ latitude: 90, longitude: 0 }, 1)[1]).toBeCloseTo(1);
+    expect(toSphere({ latitude: 0, longitude: 90 }, 1)[0]).toBeCloseTo(1);
+    const [x, y, z] = toSphere({ latitude: -33, longitude: 151 }, 2);
+    expect(toPlace({ x, y, z }).latitude).toBeCloseTo(-33);
+    expect(toPlace({ x, y, z }).longitude).toBeCloseTo(151);
   });
 });
 

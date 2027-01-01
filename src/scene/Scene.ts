@@ -129,6 +129,14 @@ export class Scene {
     return position;
   }
 
+  /** Jumps to a section, unless it already has the screen. */
+  settleOn(name: StageName): void {
+    const { start, end } = this.scrollMap!.holds[this.order.indexOf(name)]!;
+    if (this.scroll >= start && this.scroll <= end) return;
+    this.scroll = (start + end) / 2;
+    window.scrollTo({ top: this.scroll, behavior: 'instant' });
+  }
+
   /**
    * How much of the screen belongs to a stage's own controls: 1 while it is settled, 0 while it is arriving or leaving.
    * It lets go early and comes back late, so the labels of two stages never mix.

@@ -29,6 +29,17 @@ boat, so replacing the PDF is enough. Leave `resume` out and the boat still sail
 
 Add `"hidden": true` to a job or a project to leave it off the site. It can still be read in this repository.
 
+## Five Cities
+
+The game on the globe. Each day has five cities, the same for everyone, and they change at midnight where the player is.
+There is no server: the day's number picks the cities, and the score is kept in the browser.
+
+The cities are in `src/game/cities.json`, in three groups by how hard they are to find. A day has two easy ones, two
+medium and one hard one. To move a city to another group, move its line. After adding one, run `npm run data:countries`
+so that its country can be outlined. Any change to the list also changes which cities come up on which day.
+
+`/game/` is a short link that opens the game.
+
 ## Commands
 
 Needs Node 22.18 or newer.
@@ -46,6 +57,7 @@ Needs Node 22.18 or newer.
 src/
   content/      what the page says, and the checks on it
   components/   the sections of the page
+  game/         the daily game on the globe
   lib/          dates, the timeline, small helpers
   scene/        everything behind the text
     Scene.ts          reads the scroll position, moves the camera, draws
@@ -63,7 +75,6 @@ src/
   shows up in the picker.
 - **The canyon scrolls one pixel per pixel.** The section's height is computed from the years it covers, and every point
   is fixed to the rock. Breaking either of these makes the scroll stutter.
-
 - **The boat floats on the same waves as the points.** The formulas are in `shaders/water.glsl` and again in
   `sea/water.ts`. A test runs both and compares them.
 
@@ -80,7 +91,8 @@ changes when you scroll or click.
 ## Data
 
 Land, coastlines and borders come from [Natural Earth](https://www.naturalearthdata.com/) 1:50m, which is public domain.
-`npm run data:earth` rebuilds them. The galaxies are modeled on the shapes of the real ones, not on survey data.
+`npm run data:earth` and
+`npm run data:countries` rebuild them. The galaxies are modeled on the shapes of the real ones, not on survey data.
 
 The outlines of Summoner's Rift and the Twisted Treeline were traced from in-game minimaps. This site isn't endorsed by
 Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing

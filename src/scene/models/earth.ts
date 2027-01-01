@@ -1,7 +1,7 @@
-import { clamp, toRadians } from '../../lib/math';
+import { clamp, toDegrees, toRadians } from '../../lib/math';
 import { decodeLines, decodeRuns, type Line } from '../data/codec';
 import { hex, mix, type Rgb } from './color';
-import { PointCloud, type PointModel } from './PointCloud';
+import { Behavior, PointCloud, type PointModel } from './PointCloud';
 
 export const GLOBE_RADIUS = 2.25;
 
@@ -23,8 +23,14 @@ function colorOf(brightness: number): Rgb {
   return mix(mix(OCEAN, SHALLOWS, step(0, 0.6)), COASTLINE, step(0.6, 1));
 }
 
+/** In degrees. */
+export interface Place {
+  latitude: number;
+  longitude: number;
+}
+
 /** Longitude 0 faces the viewer, north is up. */
-export function toSphere(latitude: number, longitude: number, radius: number): [x: number, y: number, z: number] {
+export function toSphere({ latitude, longitude }: Place, radius: number): [x: number, y: number, z: number] {
   const phi = toRadians(latitude);
   const lambda = toRadians(longitude);
   return [
@@ -33,6 +39,11 @@ export function toSphere(latitude: number, longitude: number, radius: number): [
     Math.cos(phi) * Math.cos(lambda) * radius,
   ];
 }
+
+export const toPlace = ({ x, y, z }: { x: number; y: number; z: number }): Place => ({
+  latitude: toDegrees(Math.asin(y / Math.hypot(x, y, z))),
+  longitude: toDegrees(Math.atan2(x, z)),
+});
 
 export interface EarthData {
   land: Uint8Array;
@@ -50,8 +61,8 @@ export function buildEarth(count: number, data: EarthData): PointModel {
     const row = Math.min(MASK_HEIGHT - 1, ((90 - latitude) * (MASK_HEIGHT / 180)) | 0);
     return mask[row * MASK_WIDTH + column] === 1;
   };
-  const place = (latitude: number, longitude: number, radius: number, brightness: number) =>
-    cloud.add(...toSphere(latitude, longitude, radius), brightness, colorOf(brightness));
+  const place = (latitude: number, longitude: number, radius: number, brightness: number, behavior?: Behavior) =>
+    cloud.add(...toSphere({ latitude, longitude }, radius), brightness, colorOf(brightness), behavior);
   /** Uniform over the sphere, not over the map, so the poles are no denser than the equator. */
   const randomLatitude = (reach = 1) => (Math.asin(random.spread(reach)) * 180) / Math.PI;
 
@@ -62,12 +73,12 @@ export function buildEarth(count: number, data: EarthData): PointModel {
     cloud.add(x, y, z, brightness, colorOf(brightness));
   }
 
-  const trace = (lines: Line[], points: number, brightness: number) =>
+  const trace = (lines: Line[], points: number, brightness: number, behavior?: Behavior) =>
     walkLines(lines, points, random.next, (latitude, longitude) =>
-      place(latitude, longitude, GLOBE_RADIUS + LINE_HEIGHT, brightness),
+      place(latitude, longitude, GLOBE_RADIUS + LINE_HEIGHT, brightness, behavior),
     );
   trace(decodeLines(data.coast), cloud.share(0.3), 0.95);
-  trace(decodeLines(data.borders), cloud.share(0.1), 0.62);
+  trace(decodeLines(data.borders), cloud.share(0.1), 0.62, Behavior.border);
 
   for (let i = cloud.share(0.06); i > 0; i--) {
     if (random.chance(0.45)) {

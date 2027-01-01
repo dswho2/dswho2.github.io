@@ -77,14 +77,10 @@
   }
 }
 
-/* The page behind steps aside. Its scrollbar keeps its place, so that nothing shifts. */
+/* The page behind holds still. Its scrollbar keeps its place, so that nothing shifts. */
 :global(:root):has(.dialog[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
-}
-
-:global(:root.scene) :global(:is(main, header)) {
-  transition: opacity 0.3s;
 }
 
 :global(:root.scene):has(.dialog[open]) :global(:is(main, header)) {
