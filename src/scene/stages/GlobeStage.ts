@@ -5,7 +5,7 @@ import { color } from '../color';
 import { Form, Layer } from '../Layer';
 import { GLOBE_RADIUS, toSphere } from '../models/earth';
 import { Turntable } from '../Turntable';
-import type { Frame, Handle, Point, Stage, StageContext, Viewport } from './Stage';
+import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type StageContext, type Viewport } from './Stage';
 
 const TILT = 0.5;
 const SIDE = -2.05;
@@ -34,7 +34,7 @@ export class GlobeStage implements Stage {
     void context.load('earth').then(({ attributes }) => {
       this.layer.a = attributes;
       context.invalidate();
-    });
+    }, ignoreFailure);
   }
 
   update({ dt, time, still, viewport }: Frame): void {

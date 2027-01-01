@@ -4,7 +4,7 @@ import { color } from '../color';
 import { Form, Layer, type ModelAttributes } from '../Layer';
 import { MAP_IDS, type MapId } from '../models/maps';
 import { Turntable } from '../Turntable';
-import type { Frame, Handle, Point, Stage, StageContext } from './Stage';
+import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type StageContext } from './Stage';
 
 const SIDE = 1.15;
 const HOLD_TIME = 8.5; // seconds
@@ -36,7 +36,7 @@ export class MapStage implements Stage {
       void context.load(`map/${id}`).then(({ attributes }) => {
         this.models[i] = attributes;
         context.invalidate();
-      });
+      }, ignoreFailure);
     });
   }
 

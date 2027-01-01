@@ -212,6 +212,8 @@ export class Scene {
         let loaded = cache.get(id);
         if (!loaded) {
           loaded = this.loader.load(id, this.field.count).then((model) => ({ model, attributes: this.field.prepare(model) }));
+          // A shape that fails to load is left out. Its section still has its text.
+          loaded.catch((error: unknown) => console.error(`Could not draw ${id}.`, error));
           cache.set(id, loaded);
         }
         return loaded;

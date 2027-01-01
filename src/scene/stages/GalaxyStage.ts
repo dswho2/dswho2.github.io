@@ -5,7 +5,7 @@ import { color } from '../color';
 import { Form, Layer } from '../Layer';
 import { GALAXIES, GALAXY_IDS, type GalaxyId } from '../models/galaxies';
 import { Turntable } from '../Turntable';
-import type { Frame, Handle, LoadedModel, Point, Stage, StageContext, Viewport } from './Stage';
+import { ignoreFailure, type Frame, type Handle, type LoadedModel, type Point, type Stage, type StageContext, type Viewport } from './Stage';
 
 const SIDE = 2.45;
 const MORPH_TIME = 1.9; // seconds
@@ -59,13 +59,13 @@ export class GalaxyStage implements Stage {
     this.context = context;
     // The one on show first, then the rest, so that switching is instant by the time anyone tries it.
     for (const id of [this.galaxy.value, ...GALAXY_IDS.filter((other) => other !== this.galaxy.value)]) {
-      void this.fetch(id);
+      this.fetch(id).catch(ignoreFailure);
     }
   }
 
   choose(id: GalaxyId): void {
     this.galaxy.set(id);
-    void this.fetch(id);
+    this.fetch(id).catch(ignoreFailure);
   }
 
   select(index: number, direction: Direction = 0): void {

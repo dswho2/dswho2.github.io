@@ -35,6 +35,9 @@ export interface StageContext {
   invalidate(): void;
 }
 
+/** The scene already reports models that fail to load, and a stage without one simply stays empty. */
+export const ignoreFailure = (): void => undefined;
+
 export interface Shot {
   position: Vector3;
   target: Vector3;
