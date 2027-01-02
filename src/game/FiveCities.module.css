@@ -13,8 +13,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #03101cf0, #03101c99 26vw, #03101c00 42vw),
-    linear-gradient(#03101ce0, #03101c00 110px);
+    linear-gradient(90deg, #03101cf0, #03101c99 calc(50vw - 24 * var(--fw)), #03101c00 calc(50vw - 8 * var(--fw))),
+    linear-gradient(#03101ce0, #03101c00 6.875rem);
 }
 
 /* The page behind steps aside and holds still. Its scrollbar keeps its place, so that nothing shifts. */
@@ -35,7 +35,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 3.4vw;
+  padding: 1rem calc(50vw - 46.6 * var(--fw));
 }
 
 .bar > * {
@@ -48,12 +48,12 @@
 
 .bar span {
   display: flex;
-  gap: 18px;
+  gap: 1.125rem;
 }
 
 .bar button {
-  min-height: 44px;
-  padding: 0 4px;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
   border: 0;
   background: none;
   text-decoration: underline;
@@ -67,17 +67,20 @@
 }
 
 .panel {
+  --width: min(23.125rem, calc(31 * var(--fw)));
+
   position: absolute;
   bottom: 9vh;
-  left: 5vw;
-  width: min(370px, 31vw);
+  /* Next to the globe. */
+  left: max(var(--gutter), calc(50vw - 28lvh - 3.75rem - var(--width)));
+  width: var(--width);
   outline: none;
   text-shadow: 0 0 12px #03101c, 0 0 20px #03101c;
   pointer-events: auto;
 }
 
 .panel h2 {
-  font-size: clamp(40px, 4.7vw, 76px);
+  font-size: clamp(2.5rem, calc(4.7 * var(--fw)), 4.75rem);
   font-weight: 300;
   line-height: 0.95;
   letter-spacing: -0.05em;
@@ -90,23 +93,23 @@
  */
 .panel .city {
   width: max-content;
-  max-width: 46vw;
+  max-width: calc(46 * var(--fw));
   overflow-wrap: break-word;
   pointer-events: none;
 }
 
 .steps {
   display: flex;
-  gap: 7px;
-  margin-bottom: 22px;
+  gap: 0.4375rem;
+  margin-bottom: 1.375rem;
 }
 
 .steps li {
-  width: 44px;
-  padding-top: 9px;
+  width: 2.75rem;
+  padding-top: 0.5625rem;
   border-top: 3px solid #ffffff38;
   color: #a9d3dc;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -127,9 +130,9 @@
 }
 
 .tally {
-  margin-bottom: 22px;
+  margin-bottom: 1.375rem;
   color: #a9d3dc;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -139,26 +142,26 @@
 }
 
 .label {
-  margin-bottom: 6px;
+  margin-bottom: 0.375rem;
   color: #a9d3dc;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .country {
-  margin-top: 10px;
+  margin-top: 0.625rem;
   color: #a9d3dc;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .local {
   color: #a9d3dc;
-  font-size: 18px;
+  font-size: 1.125rem;
   /* Room for the marks above and below Thai, Burmese and Urdu. */
   line-height: 1.7;
 }
 
 h2 + .local {
-  margin-top: 8px;
+  margin-top: 0.5rem;
 }
 
 .label:has(+ .local) {
@@ -166,20 +169,20 @@ h2 + .local {
 }
 
 .rounds .local {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
 .rounds li > div {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 8px;
+  column-gap: 0.5rem;
   align-items: baseline;
 }
 
 .points {
-  margin: 14px 0;
-  font-size: 20px;
+  margin: 0.875rem 0;
+  font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -195,13 +198,13 @@ h2 + .local {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
+  gap: 0.75rem;
+  margin-top: 1.375rem;
 }
 
 .total {
   margin-left: -0.04em;
-  font-size: clamp(84px, 10vw, 168px);
+  font-size: clamp(5.25rem, calc(10 * var(--fw)), 10.5rem);
   font-weight: 300;
   line-height: 0.86;
   letter-spacing: -0.065em;
@@ -209,16 +212,16 @@ h2 + .local {
 }
 
 .rounds {
-  max-width: min(310px, 24vw);
-  margin-top: 18px;
+  max-width: min(19.375rem, calc(24 * var(--fw)));
+  margin-top: 1.125rem;
   font-variant-numeric: tabular-nums;
 }
 
 .rounds li {
   display: grid;
   grid-template-columns: 1fr auto 3.4em;
-  gap: 14px;
-  padding: 7px 0;
+  gap: 0.875rem;
+  padding: 0.4375rem 0;
   border-top: 1px solid #ffffff26;
 }
 
@@ -232,16 +235,16 @@ h2 + .local {
 }
 
 .countdown {
-  margin-top: 14px;
+  margin-top: 0.875rem;
   color: #a9d3dc;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 
 .credit {
-  margin-top: 14px;
+  margin-top: 0.875rem;
   color: #a9d3dc;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 /* Marks the middle of the globe while it is turned with the arrow keys. */
@@ -264,30 +267,30 @@ h2 + .local {
 }
 
 .aim::before {
-  inset: -17px -1px;
+  inset: -1.0625rem -1px;
 }
 
 .aim::after {
-  inset: -1px -17px;
+  inset: -1px -1.0625rem;
 }
 
 .zoom {
   position: absolute;
-  right: 3.4vw;
+  right: calc(50vw - 46.6 * var(--fw));
   bottom: 9vh;
   display: grid;
-  gap: 10px;
+  gap: 0.625rem;
   pointer-events: auto;
 }
 
 .zoom button {
-  width: 46px;
-  height: 46px;
+  width: 2.875rem;
+  height: 2.875rem;
   padding: 0;
   border: 1px solid #ffffff6b;
   border-radius: 50%;
   background: #03101ccc;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -303,11 +306,11 @@ h2 + .local {
   }
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   .game::before {
     background:
-      linear-gradient(#03101cf0 60px, #03101c00 190px),
-      linear-gradient(0deg, #03101cfa 150px, #03101cc0 230px, #03101c00 330px);
+      linear-gradient(#03101cf0 3.75rem, #03101c00 11.875rem),
+      linear-gradient(0deg, #03101cfa 9.375rem, #03101cc0 14.375rem, #03101c00 20.625rem);
   }
 
   .game[data-phase='end']::before {
@@ -315,30 +318,30 @@ h2 + .local {
   }
 
   .bar {
-    padding: 8px 18px;
+    padding: 0.5rem 1.125rem;
   }
 
   .panel {
-    right: 18px;
-    bottom: calc(22px + var(--browser-bar));
-    left: 18px;
+    right: 1.125rem;
+    bottom: calc(1.375rem + var(--browser-bar));
+    left: 1.125rem;
     width: auto;
   }
 
   .panel h2 {
-    font-size: 42px;
+    font-size: 2.625rem;
   }
 
   .panel .city {
     max-width: 100%;
-    font-size: min(40px, 9.9vw);
+    font-size: min(2.5rem, 9.9vw);
   }
 
   .steps {
     position: fixed;
-    top: 60px;
-    right: 18px;
-    left: 18px;
+    top: 3.75rem;
+    right: 1.125rem;
+    left: 1.125rem;
     margin: 0;
   }
 
@@ -348,23 +351,23 @@ h2 + .local {
 
   .tally {
     position: fixed;
-    top: 56px;
-    left: 18px;
+    top: 3.5rem;
+    left: 1.125rem;
     margin: 0;
   }
 
   .label {
     margin: 0;
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .country {
-    margin-top: 4px;
-    font-size: 18px;
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
   }
 
   .actions {
-    margin-top: 14px;
+    margin-top: 0.875rem;
   }
 
   .actions button {
@@ -372,17 +375,17 @@ h2 + .local {
   }
 
   .total {
-    font-size: 92px;
+    font-size: 5.75rem;
   }
 
   .rounds {
     max-width: none;
-    margin-top: 12px;
+    margin-top: 0.75rem;
   }
 
   .rounds li {
-    padding: 5px 0;
-    font-size: 16px;
+    padding: 0.3125rem 0;
+    font-size: 1rem;
   }
 
   .zoom {
@@ -391,13 +394,13 @@ h2 + .local {
 }
 
 /* Short phones, where the final score would cover the globe. */
-@media (max-width: 800px) and (max-height: 740px) {
+@media (orientation: portrait) and (max-height: 740px) {
   .total {
-    font-size: 64px;
+    font-size: 4rem;
   }
 
   .rounds {
-    margin-top: 8px;
+    margin-top: 0.5rem;
   }
 
   .rounds li {
@@ -405,18 +408,84 @@ h2 + .local {
   }
 
   .countdown {
-    margin-top: 8px;
-    font-size: 17px;
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
   }
 
   .credit {
-    margin-top: 4px;
-    font-size: 14px;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .game {
     animation: none;
+  }
+}
+
+/* Low windows, where the final score would run into the title. */
+@media (orientation: landscape) and (max-height: 740px) {
+  .total {
+    font-size: 5rem;
+  }
+
+  .rounds {
+    margin-top: 0.625rem;
+  }
+
+  .rounds li {
+    padding: 0.25rem 0;
+  }
+
+  .actions {
+    margin-top: 1rem;
+  }
+}
+
+/* Phones on their side. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .panel {
+    bottom: 5vh;
+  }
+
+  .total {
+    font-size: 3.5rem;
+  }
+
+  .rounds {
+    max-width: none;
+    margin-top: 0.5rem;
+  }
+
+  .rounds li {
+    gap: 0.5rem;
+    padding: 0.1875rem 0;
+    font-size: 1rem;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .actions button {
+    min-height: 2.75rem;
+    padding: 0.375rem 1rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .rounds .local {
+    display: none;
+  }
+
+  .actions {
+    margin-top: 0.75rem;
+  }
+
+  .countdown,
+  .credit {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
   }
 }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, type RefObject } from 'react';
+import { layoutScale } from '../lib/framing';
 import { clamp } from '../lib/math';
 import { useScene, useSceneFrame } from '../scene/SceneContext';
 import button from './Button.module.css';
@@ -34,8 +35,8 @@ export function PlayGame({ aboutTextRef, isPlaying, onChange }: PlayGameProps) {
     if (!presence) return;
     const { x, y, radius } = globe.screen;
     const isPortrait = viewport.orientation === 'portrait';
-    const below = y + radius + (isPortrait ? -26 : 14);
-    const lowest = (isPortrait ? aboutTextRef.current!.getBoundingClientRect().top : viewport.height) - ROOM;
+    const below = y + radius + (isPortrait ? -26 : 14 * layoutScale(viewport));
+    const lowest = (isPortrait ? aboutTextRef.current!.getBoundingClientRect().top : viewport.height) - ROOM * layoutScale(viewport);
     style.transform = `translate(${x}px, ${Math.min(lowest, below)}px) translateX(-50%)`;
   });
 

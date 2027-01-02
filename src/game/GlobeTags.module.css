@@ -2,7 +2,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 650;
   white-space: nowrap;
   /* Dark enough to read over snow and sand. */
@@ -23,18 +23,18 @@
 
 .answer {
   color: #fff6cf;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .country {
   color: #d8f4fb;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 550;
 }
 
 .tag small {
   display: block;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.15;
 }

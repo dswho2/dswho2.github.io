@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 50px;
-  padding: 10px 26px;
+  min-height: 3.125rem;
+  padding: 0.625rem 1.625rem;
   border: 0;
-  border-radius: 99px;
+  border-radius: 6.1875rem;
   background: #e9ffe8;
   color: #03202f;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
@@ -36,8 +36,8 @@
   color: #03202f;
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   .button {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }

@@ -1,5 +1,5 @@
 .content {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 :global(.scene) .content {
@@ -15,7 +15,7 @@
   width: auto;
   height: auto;
   margin-top: 6vh;
-  font-size: clamp(64px, 14vw, 180px);
+  font-size: clamp(4rem, 14vw, 11.25rem);
   font-weight: 650;
   line-height: 1;
   letter-spacing: -0.05em;
@@ -43,25 +43,25 @@
 
 .resume {
   display: inline-block;
-  margin-top: 4px;
-  padding: 6px 0;
+  margin-top: 0.25rem;
+  padding: 0.375rem 0;
 }
 
 /* Near the top, so that the sea and the boat stay in sight. */
 :global(.scene) .title {
   position: fixed;
   z-index: -1;
-  top: max(92px, 12.5svh);
-  left: 4vw;
-  width: 92vw;
+  top: max(5.75rem, 12.5svh);
+  left: calc(50vw - 46 * var(--fw));
+  width: calc(92 * var(--fw));
   margin: 0;
   pointer-events: none;
   transform-origin: 50% 60%;
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   .content {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .title svg {

@@ -6,15 +6,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
   color: #a9d3dc;
-  font-size: 16px;
+  font-size: 1rem;
   white-space: nowrap;
   visibility: hidden;
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   .prompt {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 }

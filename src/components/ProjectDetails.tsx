@@ -11,7 +11,7 @@ export function ProjectDetails({ project }: { project: Project }) {
         <a className={styles.thumbnail} href={href} tabIndex={-1} aria-hidden="true">
           <img
             srcSet={projectImage(image)}
-            sizes="(max-width: 800px) 40vw, 460px"
+            sizes="(orientation: portrait) 40vw, 32vw"
             style={{ objectPosition: imageFocus }}
             alt=""
             loading="lazy"

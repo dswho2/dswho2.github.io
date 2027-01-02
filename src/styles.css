@@ -4,17 +4,34 @@
   --ink: #ffeee4;
   --soft: #e3bfb3;
   --ground: #1a060b;
-  --gutter: 5vw;
+  /*
+   * The page is laid out in a frame around the middle that grows with the height of the screen, like what the scene draws.
+   * The room beside it on wide screens stays empty. `--fw` is a hundredth of its width, and a rem grows along with it from
+   * a laptop's size on, so the proportions are the same on larger screens. See layoutScale in lib/framing.ts.
+   */
+  --frame: min(100vw, max(160lvh, 1200px));
+  --fw: calc(var(--frame) / 100);
+  --gutter: calc(50vw - 45 * var(--fw));
   /* On phones the browser bar covers this much of the full height. Keeps pinned text above it. */
   --browser-bar: calc(100lvh - 100svh);
 
+  font-size: max(100%, var(--frame) / 90);
   color-scheme: dark;
   scroll-behavior: smooth;
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   :root {
-    --gutter: 18px;
+    --gutter: 1.125rem;
+
+    font-size: max(100%, 2vw);
+  }
+}
+
+/* Phones on their side. */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    font-size: min(82%, 1.8vw);
   }
 }
 
@@ -33,7 +50,7 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font: 400 18px/1.5 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  font: 400 1.125rem/1.5 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
   overflow-x: clip;
   touch-action: pan-y;
 }

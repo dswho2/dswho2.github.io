@@ -1,5 +1,6 @@
 import { useRef, type RefObject } from 'react';
 import type { Profile } from '../content/types';
+import { layoutScale } from '../lib/framing';
 import { clamp } from '../lib/math';
 import { useSceneFrame } from '../scene/SceneContext';
 import { Section } from './Section';
@@ -17,7 +18,7 @@ export function About({ profile, textRef }: AboutProps) {
   const homeRef = useRef<HTMLSpanElement>(null);
   const words = profile.about.split(' ');
 
-  useSceneFrame((scene, { still }) => {
+  useSceneFrame((scene, { still, viewport }) => {
     const progress = still ? Infinity : scene.holdProgress('globe', 0.15) * 1.15;
     [...textRef.current!.children].forEach((word, i) => {
       const opacity = clamp((progress - i / words.length) * 9 + UNREAD, UNREAD);
@@ -29,8 +30,9 @@ export function About({ profile, textRef }: AboutProps) {
     const { style } = homeRef.current!;
     style.opacity = visibility.toFixed(2);
     if (!visibility) return;
+    const scale = layoutScale(viewport);
     const { x, y } = scene.toScreen(home.position.clone());
-    style.transform = `translate(${x + 14}px, ${y - 12}px)`;
+    style.transform = `translate(${x + 14 * scale}px, ${y - 12 * scale}px)`;
   });
 
   return (

@@ -4,7 +4,7 @@
   inset: 0 0 auto;
   display: flex;
   justify-content: space-between;
-  padding: 20px 3.4vw;
+  padding: 1.25rem calc(50vw - 46.6 * var(--fw));
   font-weight: 500;
 }
 
@@ -12,13 +12,13 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0 0 -40px;
+  inset: 0 0 -2.5rem;
   background: linear-gradient(#0009, #0000);
   pointer-events: none;
 }
 
 .header a {
-  padding: 9px 0;
+  padding: 0.5625rem 0;
   text-decoration: none;
 }
 
@@ -28,15 +28,15 @@
 
 .header nav {
   display: flex;
-  gap: 28px;
+  gap: 1.75rem;
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   .header {
-    padding: 8px 16px;
+    padding: 0.5rem 1rem;
   }
 
   .header nav {
-    gap: 18px;
+    gap: 1.125rem;
   }
 }

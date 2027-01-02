@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from 'react';
-import { canyonSectionScreens } from '../lib/framing';
+import { canyonSectionScreens, layoutScale } from '../lib/framing';
 import { clamp } from '../lib/math';
 import { formatDates, type Timeline } from '../lib/timeline';
 import { useObservable, useScene, useSceneFrame } from '../scene/SceneContext';
@@ -32,6 +32,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
     pin.style.visibility = presence ? 'visible' : 'hidden';
     if (!presence) return;
 
+    const scale = layoutScale(viewport);
     const pinTop = activeScene.pinTop('canyon');
     // On tall screens the details sit below the timeline, which ends where they begin.
     const floor =
@@ -51,7 +52,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
       const { x, y } = place(year);
       const { style } = yearRefs.current[i]!;
       style.transform = `translate(${x}px, ${y}px)`;
-      style.opacity = y < HEADER_HEIGHT || y > floor ? '0' : '';
+      style.opacity = y < HEADER_HEIGHT * scale || y > floor ? '0' : '';
     });
 
     strata.forEach(({ start, end, lane }, i) => {
@@ -59,15 +60,15 @@ export function Experience({ timeline }: { timeline: Timeline }) {
       const to = place(start);
       const button = jobRefs.current[i]!;
       const height = Math.max(6, to.y - from.y);
-      button.style.transform = `translate(${from.x + lane * LANE_WIDTH}px, ${from.y}px)`;
+      button.style.transform = `translate(${from.x + lane * LANE_WIDTH * scale}px, ${from.y}px)`;
       button.style.height = `${height}px`;
-      button.style.opacity = to.y < HEADER_HEIGHT || from.y > floor ? '0' : '';
+      button.style.opacity = to.y < HEADER_HEIGHT * scale || from.y > floor ? '0' : '';
       const [bar, label] = button.children as unknown as [HTMLElement, HTMLElement];
       bar.style.transform = `rotate(${Math.atan2(from.x - to.x, to.y - from.y)}rad)`;
       // The name stays on screen for as long as any of its bar does.
-      const highest = Math.min(height - 14, LABEL_TOP - from.y);
-      const lowest = Math.max(14, Math.min(viewport.height - LABEL_BOTTOM, floor - 10) - from.y);
-      label.style.transform = `translateY(${clamp(height / 2 + lane * LANE_LABEL_STEP, highest, lowest)}px)`;
+      const highest = Math.min(height - 14, LABEL_TOP * scale - from.y);
+      const lowest = Math.max(14, Math.min(viewport.height - LABEL_BOTTOM * scale, floor - 10) - from.y);
+      label.style.transform = `translateY(${clamp(height / 2 + lane * LANE_LABEL_STEP * scale, highest, lowest)}px)`;
     });
   });
 

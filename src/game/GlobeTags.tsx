@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { layoutScale } from '../lib/framing';
 import { clamp, damping } from '../lib/math';
 import type { Scene } from '../scene/Scene';
 import { useScene, useSceneFrame } from '../scene/SceneContext';
@@ -137,12 +138,14 @@ function placePin(
   const { position, facing } = globe.locate(place, lift);
   const { x, y } = scene.toScreen(position);
   const isPartnerRight = partner !== undefined && scene.toScreen(globe.locate(partner, lift).position).x > x;
-  const beside = [x + GAP, x - GAP - width].map((side) => ({ x: side, y: y - 13, width, height }));
+  const scale = layoutScale(viewport);
+  const gap = GAP * scale;
+  const beside = [x + gap, x - gap - width].map((side) => ({ x: side, y: y - 13 * scale, width, height }));
   if (isPartnerRight) beside.reverse();
   // A long name on a narrow screen may only fit above or below.
   const centered = clamp(x - width / 2, EDGE, Math.max(EDGE, viewport.width - width - EDGE));
   const isOnScreen = x > 0 && x < viewport.width;
-  const stacked = isOnScreen ? [y + GAP, y - GAP - height].map((top) => ({ x: centered, y: top, width, height })) : [];
+  const stacked = isOnScreen ? [y + gap, y - gap - height].map((top) => ({ x: centered, y: top, width, height })) : [];
   const possible = [...beside, ...stacked].filter(
     (candidate) =>
       candidate.x >= EDGE &&

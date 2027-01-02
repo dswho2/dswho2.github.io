@@ -27,8 +27,8 @@
 .page {
   position: absolute;
   top: 50%;
-  left: 43%;
-  width: min(56vw, 92svh * var(--page-ratio));
+  left: calc(50vw - 7 * var(--fw));
+  width: min(calc(56 * var(--fw)), 92svh * var(--page-ratio));
   aspect-ratio: var(--page-ratio);
   background: #fff1e3;
   transform: translate(-50%, -50%);
@@ -49,11 +49,11 @@
 .actions {
   position: absolute;
   top: 50%;
-  right: max(5vw, calc(50vw - 640px));
+  right: max(5vw, calc(50vw - 40rem));
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  width: min(270px, 26vw);
+  gap: 0.625rem;
+  width: min(16.875rem, 26vw);
   transform: translateY(-50%);
   animation: appear 0.4s 0.7s backwards;
 }
@@ -64,8 +64,8 @@
 
 .actions h2 {
   width: 100%;
-  margin-bottom: 10px;
-  font-size: 38px;
+  margin-bottom: 0.625rem;
+  font-size: 2.375rem;
   font-weight: 300;
   line-height: 1;
   letter-spacing: -0.045em;
@@ -87,18 +87,18 @@
   opacity: 0;
 }
 
-@media (max-width: 800px) {
+@media (orientation: portrait) {
   .page {
     left: 50%;
-    top: calc(50% - 48px);
-    width: min(94vw, (100svh - 130px) * var(--page-ratio));
+    top: calc(50% - 3rem);
+    width: min(94vw, (100svh - 8.125rem) * var(--page-ratio));
   }
 
   .actions {
     top: auto;
-    right: 18px;
-    bottom: 14px;
-    left: 18px;
+    right: 1.125rem;
+    bottom: 0.875rem;
+    left: 1.125rem;
     justify-content: center;
     width: auto;
     transform: none;
