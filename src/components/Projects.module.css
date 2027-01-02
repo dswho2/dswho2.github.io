@@ -21,9 +21,9 @@
   gap: 7vh 2.5rem;
 }
 
-/* With the scene: one pinned screen, with a little room to rest. */
+/* With the scene: one pinned screen, with room to rest, half as much as in About. */
 :global(.scene) .projects {
-  min-height: 110lvh;
+  min-height: 128lvh;
   padding: 0;
 }
 
@@ -37,7 +37,7 @@
 }
 
 :global(.scene) .anchor {
-  top: 5lvh;
+  top: 14lvh;
 }
 
 :global(.scene) .pin {
