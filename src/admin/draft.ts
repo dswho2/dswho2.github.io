@@ -127,6 +127,7 @@ const FIELD_NAMES: Record<string, string> = {
   role: 'role',
   kind: 'type',
   summary: 'description',
+  stack: 'tools',
   start: 'dates',
   end: 'dates',
   href: 'link',

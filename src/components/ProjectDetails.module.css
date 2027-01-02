@@ -12,6 +12,12 @@
   color: var(--soft);
 }
 
+.stack {
+  margin-top: 8px;
+  font-size: 0.85em;
+  color: var(--soft);
+}
+
 .link {
   margin-top: 8px;
 }

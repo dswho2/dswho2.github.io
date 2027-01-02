@@ -3,7 +3,7 @@ import type { Project } from '../content/types';
 import styles from './ProjectDetails.module.css';
 
 export function ProjectDetails({ project }: { project: Project }) {
-  const { title, kind, summary, href, image, imageFocus = '50% 50%' } = project;
+  const { title, kind, summary, stack, href, image, imageFocus = '50% 50%' } = project;
   return (
     <article className={styles.project}>
       {image && (
@@ -22,6 +22,7 @@ export function ProjectDetails({ project }: { project: Project }) {
       <h3>{title}</h3>
       <p className={styles.kind}>{kind}</p>
       <p>{summary}</p>
+      {stack && <p className={styles.stack}>{stack}</p>}
       <p className={styles.link}>
         <a href={href} aria-label={`View project: ${title}`}>
           View project

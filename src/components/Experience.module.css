@@ -37,6 +37,13 @@
   color: var(--soft);
 }
 
+/* Two classes, to win from `.entry p`. */
+.entry .stack {
+  margin-top: 8px;
+  font-size: 0.85em;
+  color: var(--soft);
+}
+
 /* With the scene: one pinned screen, and a section exactly as tall as the rock. See canyonSectionScreens. */
 :global(.scene) .work {
   height: calc(var(--screens-landscape) * 100lvh);

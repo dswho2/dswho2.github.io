@@ -4,35 +4,40 @@
       "company": "Avoma",
       "role": "Backend engineer",
       "start": "2026-02",
-      "summary": "Led AI file generation from PRD to launch in one month, for a chat product with 1.3K daily users. Cut a key endpoint from 2.7s to 350ms."
+      "summary": "Led AI file generation from PRD to launch in one month, for a chat product with 1.3K daily users. The model writes a spec; my code validates it and renders one of seven file formats, and a cancelled chat never leaves half a file behind. Also cut a scorecard endpoint from about 730 queries to 116, taking it from 2.7s to 350ms.",
+      "stack": "Python, Django, PostgreSQL, Celery, S3, Claude API"
     },
     {
       "company": "Holor Technology",
       "role": "R&D software engineer",
       "start": "2024-06",
       "end": "2026-02",
-      "summary": "Built the web platform that replaced SSH access to simulation servers. First author of a paper on a new electromagnetic simulation method."
+      "summary": "Built the web platform that replaced SSH logins to the company’s simulation servers. Engineers submit a job and come back to the results of a run that takes 20 minutes or more, and end-to-end testing takes 15% less time. First author of a paper on a velocity-gauge method for electromagnetic simulation, submitted to the 62nd Design Automation Conference.",
+      "stack": "FastAPI, PostgreSQL, React, TypeScript"
     },
     {
       "company": "Holor Technology",
       "role": "Application engineer",
       "start": "2023-06",
       "end": "2023-08",
-      "summary": "Wrote simulation procedures for a 3D parasitic extraction tool, improving design validation accuracy by 10%."
+      "summary": "Wrote the user manual for a 3D parasitic extraction tool, which calculates the stray resistance and capacitance in a circuit layout. Also wrote the procedures for simulating late design changes, which improved validation accuracy by 10%.",
+      "stack": "Python, C++, LaTeX"
     },
     {
       "company": "Holor Technology",
       "role": "Software engineer intern",
       "start": "2022-06",
       "end": "2022-08",
-      "summary": "Cleaned and analyzed simulation data with pandas and scikit-learn to support research on a new numerical method."
+      "summary": "Cleaned a dataset of 8,000 entries and prepared it for principal component analysis, then plotted the results to find trends and bugs. The work supported research on a new numerical method.",
+      "stack": "Python, pandas, scikit-learn, Matplotlib"
     },
     {
       "company": "Google",
       "role": "CS Research Mentorship Program",
       "start": "2021-09",
       "end": "2021-12",
-      "summary": "Built PyTorch models on real-world datasets and presented research on physics-based deep learning."
+      "summary": "A remote research program. Built regression models in PyTorch on real datasets, read papers on physics-based deep learning and presented the findings to mentors.",
+      "stack": "Python, PyTorch"
     }
   ]
 }

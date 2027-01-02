@@ -5,7 +5,7 @@ import { KIND, type FieldErrors, type Keyed } from './draft';
 import { EntryFooter, FieldError, FileField, TextField } from './fields';
 import { prepareImage } from './files';
 
-const SUMMARY_LENGTH = 140;
+const SUMMARY_LENGTH = 300;
 const KEY_STEP = 5; // percent
 const IMAGES = 'image/png,image/jpeg,image/webp';
 
@@ -20,7 +20,7 @@ interface ProjectFormProps {
 }
 
 export function ProjectForm({ project, errors, isNew, imageUrl, onPicture, onChange, onDelete }: ProjectFormProps) {
-  const { title, kind, summary, href, image, imageFocus, hidden } = project;
+  const { title, kind, summary, stack, href, image, imageFocus, hidden } = project;
   const [imageError, setImageError] = useState('');
 
   const loadPicture = async (file: File) => {
@@ -41,6 +41,7 @@ export function ProjectForm({ project, errors, isNew, imageUrl, onPicture, onCha
       <TextField label="Name" value={title} error={errors.title} isNew={isNew} isFocused={isNew} maxLength={60} onChange={(value) => onChange({ title: value })} />
       <TextField label="Type" value={kind} error={errors.kind} isNew={isNew} maxLength={40} placeholder="AI web app" onChange={(value) => onChange({ kind: value })} />
       <TextField label="Description" value={summary} error={errors.summary} isNew={isNew} rows={3} maxLength={SUMMARY_LENGTH} isCounted onChange={(value) => onChange({ summary: value })} />
+      <TextField label="Tools" value={stack ?? ''} error={errors.stack} isNew={isNew} maxLength={80} placeholder="React, TypeScript, PostgreSQL" onChange={(value) => onChange({ stack: value || undefined })} />
       <div className="field">
         <span>Picture</span>
         {image ? (

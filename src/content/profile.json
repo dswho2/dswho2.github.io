@@ -9,7 +9,7 @@
     "latitude": 37.44,
     "longitude": -122.14
   },
-  "about": "I’m a backend engineer at Avoma, where I build AI products. I came to software through computational physics and computer science at the University of Illinois, and I work across machine learning, web development and the systems behind them.",
+  "about": "I’m a backend engineer at Avoma, building the parts of an AI product that have to be right. The model suggests, and my code checks. Before that I wrote software for electromagnetic simulation, after studying physics and computer science at the University of Illinois.",
   "links": [
     {
       "label": "davidsw.ho02@gmail.com",

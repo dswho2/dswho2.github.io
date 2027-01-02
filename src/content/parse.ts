@@ -99,13 +99,14 @@ const PERCENTAGES = /^(100|\d{1,2})% (100|\d{1,2})%$/;
 const fileName = (extensions: string) => new RegExp(`^[\\w-][\\w.-]*\\.(${extensions})$`, 'i');
 
 function readJob(value: unknown, path: string, issues: Issue[]): Job {
-  const entry = new Entry(value, path, issues).allowOnly('company', 'role', 'start', 'end', 'summary', 'hidden');
+  const entry = new Entry(value, path, issues).allowOnly('company', 'role', 'start', 'end', 'summary', 'stack', 'hidden');
   const job: Job = {
     company: entry.text('company', 'Give it a name.'),
     role: entry.text('role', 'Say what you did there.'),
     start: entry.matching<Month>('start', MONTH, MONTH_HINT),
     end: entry.optionalMatching<Month>('end', MONTH, MONTH_HINT),
     summary: entry.text('summary', 'Add a short description.'),
+    stack: entry.optionalText('stack'),
     hidden: entry.flag('hidden'),
   };
   if (job.end && job.end < job.start) entry.report('end', 'The end is before the start.');
@@ -114,11 +115,12 @@ function readJob(value: unknown, path: string, issues: Issue[]): Job {
 
 function readProject(value: unknown, path: string, issues: Issue[]): Project {
   const entry = new Entry(value, path, issues);
-  entry.allowOnly('title', 'kind', 'summary', 'href', 'image', 'imageFocus', 'hidden');
+  entry.allowOnly('title', 'kind', 'summary', 'stack', 'href', 'image', 'imageFocus', 'hidden');
   return {
     title: entry.text('title', 'Give it a name.'),
     kind: entry.text('kind', 'Say what it is in two or three words.'),
     summary: entry.text('summary', 'Add a short description.'),
+    stack: entry.optionalText('stack'),
     href: entry.optionalMatching('href', WEB_ADDRESS, 'Use a full https:// link.'),
     image: entry.optionalMatching('image', fileName('png|jpe?g|webp'), 'Use the name of a PNG, JPEG or WebP file.'),
     imageFocus: entry.optionalMatching('imageFocus', PERCENTAGES, 'Use two percentages like "50% 30%".'),

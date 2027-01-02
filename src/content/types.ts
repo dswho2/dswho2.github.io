@@ -28,6 +28,8 @@ export interface Job {
   /** Leave out for a current job. */
   end?: Month;
   summary: string;
+  /** The main tools, separated by commas. Shown below the summary. */
+  stack?: string;
   /** Leaves it off the site. It can still be read in the public repository. */
   hidden?: true;
 }
@@ -38,6 +40,8 @@ export interface Project {
   /** What sort of thing it is, in two or three words. */
   kind: string;
   summary: string;
+  /** The main tools, separated by commas. Shown below the summary. */
+  stack?: string;
   href?: string;
   /** A file name in `src/images/projects/`. Any size or shape: the build crops, resizes and compresses it. */
   image?: string;

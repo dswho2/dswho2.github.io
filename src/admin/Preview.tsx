@@ -41,7 +41,7 @@ function PreviewContent({ draft, selection, imageUrl }: PreviewProps & { selecti
   if (!entry) return null;
   const caption = <p className="caption">{entry.hidden ? 'Preview, hidden on the site' : 'Preview'}</p>;
   if ('company' in entry) {
-    const { company, role, summary } = entry;
+    const { company, role, summary, stack } = entry;
     const isDated = [entry.start, entry.end].every((month) => !month || /^\d{4}-\d{2}$/.test(month));
     return (
       <>
@@ -54,11 +54,12 @@ function PreviewContent({ draft, selection, imageUrl }: PreviewProps & { selecti
             {isDated && `, ${formatDates(entry)}`}
           </p>
           <p>{summary || 'A short description.'}</p>
+          {stack && <p className="meta">{stack}</p>}
         </div>
       </>
     );
   }
-  const { title, kind, summary, href, image, imageFocus } = entry;
+  const { title, kind, summary, stack, href, image, imageFocus } = entry;
   return (
     <>
       <img className="backdrop" src={galaxy} alt="" />
@@ -68,6 +69,7 @@ function PreviewContent({ draft, selection, imageUrl }: PreviewProps & { selecti
         <h3>{title || 'Project name'}</h3>
         <p className="meta">{kind || 'Type'}</p>
         <p>{summary || 'A short description.'}</p>
+        {stack && <p className="meta">{stack}</p>}
         {href && (
           <p className="sample-links">
             <u>View project</u>

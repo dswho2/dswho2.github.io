@@ -111,6 +111,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
                 {job.role}, {formatDates(job)}
               </p>
               <p>{job.summary}</p>
+              {job.stack && <p className={styles.stack}>{job.stack}</p>}
             </li>
           ))}
         </ol>

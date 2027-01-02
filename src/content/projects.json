@@ -1,58 +1,65 @@
 {
   "projects": [
     {
+      "title": "Card Rewards Optimizer",
+      "kind": "Full-stack web app",
+      "summary": "Type “dinner with friends, $120” and it ranks your credit cards by dollars back, counting rotating categories, spending caps and what the points are worth. Vector search steps in only when keyword matching is unsure.",
+      "stack": "Next.js, TypeScript, Express, PostgreSQL, Pinecone, Three.js",
+      "href": "https://github.com/dswho2/card-rewards-optimizer",
+      "image": "card-rewards-optimizer-0c2c7c22.webp"
+    },
+    {
       "title": "Where’s My Money",
       "kind": "Personal finance app",
-      "summary": "Connects to your bank, learns how you categorize merchants, and charts where the money goes.",
+      "summary": "Pulls transactions from real bank accounts every day and sorts them. Review a merchant once and it becomes a rule, even when the store number on the next charge is different. Each month is then charted by category, next to your budget.",
+      "stack": "React, TypeScript, Django, PostgreSQL, Teller API",
       "href": "https://github.com/dswho2/where-did-my-money-go",
       "image": "wheres-my-money.png",
       "imageFocus": "50% 30%"
     },
     {
+      "title": "SondeLink",
+      "kind": "Live map",
+      "summary": "Follows more than 1,000 weather balloons around the world. Their positions arrive every hour without IDs, so it works out which balloon is which with a spatial index and the Hungarian algorithm, then predicts each path from its speed and the wind.",
+      "stack": "React, TypeScript, Node.js, PostgreSQL, Leaflet",
+      "href": "https://github.com/dswho2/sonde-link",
+      "image": "sondelink.png"
+    },
+    {
       "title": "RAG-Based Recipe Generator",
       "kind": "AI web app",
-      "summary": "Enter what is in the kitchen and it searches 50K+ recipes by meaning, not exact match.",
+      "summary": "Enter what is in your kitchen and it searches 50K+ recipes by meaning, not by exact words. A language model then writes five new recipes from the closest matches and lists what you would still need to buy.",
+      "stack": "Python, FastAPI, LangChain, Pinecone, AWS Lambda, DynamoDB, React",
       "href": "https://github.com/dswho2/rag-recipe-finder",
       "image": "recipe-generator.png",
       "imageFocus": "50% 30%"
     },
     {
-      "title": "Card Rewards Optimizer",
-      "kind": "Full-stack platform",
-      "summary": "Picks the best card for each purchase and finds the gaps in your rewards.",
-      "href": "https://github.com/dswho2/card-rewards-optimizer",
-      "image": "card-rewards-optimizer-0c2c7c22.webp"
-    },
-    {
       "title": "Diabetic Retinopathy Model",
-      "kind": "Machine learning",
-      "summary": "Predicts severity from 35,000+ retinal images using pretrained CNNs.",
+      "kind": "Machine learning, team of two",
+      "summary": "Grades diabetic eye disease from a retinal scan, using 35,000 images. Clustering and a CNN built from scratch did no better than chance. Retraining InceptionV3 and DenseNet121 did, most accurately on the severe stages.",
+      "stack": "Python, TensorFlow",
       "href": "https://github.com/dswho2/DR-model",
       "image": "retinopathy-model.jpg",
       "imageFocus": "50% 45%"
     },
     {
+      "title": "Ising Model",
+      "kind": "Physics simulation",
+      "summary": "Shows a magnet losing its magnetism. The Metropolis algorithm makes 500,000 random updates to a 128 × 128 grid of spins. In the cold they line up, and with enough heat the order falls apart.",
+      "stack": "Python, NumPy, Matplotlib",
+      "href": "https://github.com/dswho2/Ising-Model",
+      "image": "ising-model.jpg",
+      "imageFocus": "50% 45%"
+    },
+    {
       "title": "Sudoku with AI Hints",
       "kind": "Web game",
-      "summary": "Sudoku with accounts, saved progress and hints written by GPT.",
+      "summary": "Sudoku with notes, undo, accounts and best times. GPT-4 reads the board and gives a hint without giving away the solution. Hints are limited to my own account, because each one costs money.",
+      "stack": "React, TypeScript, Flask, PostgreSQL, OpenAI API",
       "href": "https://github.com/dswho2/sudoku-webapp",
       "image": "sudoku.png",
       "imageFocus": "50% 48%"
-    },
-    {
-      "title": "AI-Powered Todo List",
-      "kind": "AI web app",
-      "summary": "Suggests new tasks with GPT and streams them in as they are written.",
-      "href": "https://github.com/dswho2/AITodoList",
-      "image": "ai-todo-list.png",
-      "imageFocus": "50% 20%"
-    },
-    {
-      "title": "Portfolio Website v2",
-      "kind": "Website",
-      "summary": "The previous version of this site, built with React and TypeScript.",
-      "href": "https://github.com/dswho2/website_v2",
-      "image": "portfolio-website.jpg"
     },
     {
       "title": "ME-System Discord Bot",
@@ -60,7 +67,17 @@
       "summary": "Meal tracking, casino games and a gacha system for server roles.",
       "href": "https://github.com/maldybois/microwaved-eggs",
       "image": "discord-bot.png",
-      "imageFocus": "50% 0%"
+      "imageFocus": "50% 0%",
+      "hidden": true
+    },
+    {
+      "title": "AI-Powered Todo List",
+      "kind": "AI web app",
+      "summary": "Suggests new tasks with GPT and streams them in as they are written.",
+      "href": "https://github.com/dswho2/AITodoList",
+      "image": "ai-todo-list.png",
+      "imageFocus": "50% 20%",
+      "hidden": true
     },
     {
       "title": "GPT-4 Chatbot",
@@ -68,22 +85,24 @@
       "summary": "Chats with GPT-4 from the command line, built with Node.js.",
       "href": "https://github.com/dswho2/Chatbot",
       "image": "gpt4-chatbot.png",
-      "imageFocus": "0% 0%"
+      "imageFocus": "0% 0%",
+      "hidden": true
     },
     {
-      "title": "Ising Model",
-      "kind": "Physics simulation",
-      "summary": "Simulates magnetism with the Monte Carlo method in Python.",
-      "href": "https://github.com/dswho2/Ising-Model",
-      "image": "ising-model.jpg",
-      "imageFocus": "50% 45%"
+      "title": "Portfolio Website v2",
+      "kind": "Website",
+      "summary": "The previous version of this site, built with React and TypeScript.",
+      "href": "https://github.com/dswho2/website_v2",
+      "image": "portfolio-website.jpg",
+      "hidden": true
     },
     {
       "title": "Personal Website v1",
       "kind": "Website",
       "summary": "The first portfolio site, in plain HTML, CSS and JavaScript.",
       "href": "https://github.com/dswho2/website_v1",
-      "image": "personal-website-v1.jpg"
+      "image": "personal-website-v1.jpg",
+      "hidden": true
     }
   ]
 }

@@ -3,7 +3,7 @@ import { KIND, monthOf, type FieldErrors, type Keyed } from './draft';
 import { EntryFooter, MonthField, TextField } from './fields';
 
 /** About what fits beside the canyon without getting long. */
-const SUMMARY_LENGTH = 160;
+const SUMMARY_LENGTH = 380;
 
 interface JobFormProps {
   job: Keyed<Job>;
@@ -29,6 +29,7 @@ export function JobForm({ job, errors, isNew, onChange, onDelete }: JobFormProps
         I work here now
       </label>
       <TextField label="Description" value={job.summary} error={errors.summary} isNew={isNew} rows={4} maxLength={SUMMARY_LENGTH} isCounted onChange={(summary) => set({ summary })} />
+      <TextField label="Tools" value={job.stack ?? ''} error={errors.stack} isNew={isNew} maxLength={80} placeholder="Python, Django, PostgreSQL" onChange={(stack) => set({ stack: stack || undefined })} />
       <EntryFooter kind={KIND.jobs} isHidden={job.hidden === true} onHiddenChange={(isHidden) => set({ hidden: isHidden || undefined })} onDelete={onDelete} />
     </>
   );
