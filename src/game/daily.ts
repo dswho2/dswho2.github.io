@@ -3,9 +3,9 @@ import { CITIES, countryNameOf, type City, type Tier } from './cities';
 
 /** The five of a day, easiest first. */
 const LINE_UP: readonly { tier: Tier; count: number; seed: number }[] = [
-  { tier: 'easy', count: 2, seed: 101 },
+  { tier: 'easy', count: 1, seed: 101 },
   { tier: 'medium', count: 2, seed: 202 },
-  { tier: 'hard', count: 1, seed: 303 },
+  { tier: 'hard', count: 2, seed: 303 },
 ];
 
 const DAY = 86_400_000; // milliseconds

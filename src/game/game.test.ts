@@ -25,10 +25,10 @@ describe('the daily five', () => {
     expect(names(1)).toMatchInlineSnapshot(`
       [
         "San Salvador de Jujuy",
-        "Kumasi",
         "Joinville",
         "Koto",
         "Grand Forks",
+        "Kaitong",
       ]
     `);
   });

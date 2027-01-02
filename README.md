@@ -43,8 +43,8 @@ Add `"hidden": true` to a job or a project to leave it off the site. It can stil
 The game on the globe. Each day has five cities, the same for everyone, and they change at midnight where the player is.
 There is no server: the day's number picks the cities, and the score is kept in the browser.
 
-The cities are in `src/game/cities.json`, in three groups by how hard they are to find. A day has two easy ones, two
-medium and one hard one, all in different countries, and none comes back before its whole group has had its turn. To move
+The cities are in `src/game/cities.json`, in three groups by how hard they are to find. A day has one easy one, two
+medium and two hard ones, all in different countries, and none comes back before its whole group has had its turn. To move
 a city to another group, move its line. After adding one on a small island, run `npm run data:world` so that the island
 is on the map. `src/game/globe/shores.ts` says from which size on lakes and islands get a line, and how close the globe has
 to be. Any change to the list also changes which cities come up on which day.
