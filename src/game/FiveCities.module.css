@@ -82,7 +82,17 @@
   line-height: 0.95;
   letter-spacing: -0.05em;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+}
+
+/*
+ * The longest word, Thiruvananthapuram, is 8.3 times as wide as the letters are high. It fits on one line, over the edge
+ * of the globe if need be. Only names of several words wrap. The part over the globe lets taps through.
+ */
+.panel .city {
+  width: max-content;
+  max-width: 46vw;
+  overflow-wrap: break-word;
+  pointer-events: none;
 }
 
 .steps {
@@ -317,6 +327,11 @@ h2 + .local {
 
   .panel h2 {
     font-size: 42px;
+  }
+
+  .panel .city {
+    max-width: 100%;
+    font-size: min(40px, 9.9vw);
   }
 
   .steps {

@@ -140,7 +140,7 @@ function Question({ city, hasPin, onLockIn }: { city: City; hasPin: boolean; onL
   return (
     <>
       <p className={styles.label}>Find</p>
-      <h2>{city.name}</h2>
+      <h2 className={styles.city}>{city.name}</h2>
       <LocalName city={city} />
       <p className={styles.country}>
         {city.region}, {city.country}
