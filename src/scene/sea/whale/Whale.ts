@@ -106,6 +106,10 @@ export class Whale {
     return this.start !== null;
   }
 
+  get isReady(): boolean {
+    return this.drops !== null;
+  }
+
   /** Gets it ready, once someone is about to see it. */
   load(): void {
     if (this.isRequested || !this.context) return;
@@ -113,9 +117,9 @@ export class Whale {
     this.build(this.context).catch((error: unknown) => console.error('Could not draw the whale.', error));
   }
 
-  /** Lets it leap, if it is ready. */
+  /** Lets it leap. */
   summon(): void {
-    if (this.drops) this.isWanted = true;
+    this.isWanted = true;
   }
 
   /** The visitor splashed the sea. */

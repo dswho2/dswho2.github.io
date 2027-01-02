@@ -74,7 +74,7 @@ export class GlobeStage implements Stage {
   /** Where the globe is on the screen, in CSS pixels. */
   readonly screen = { x: 0, y: 0, radius: 0 };
   private readonly cat = new Cat();
-  private readonly swipe = new Recurring([7, 11], [25, 40]);
+  private readonly swipe = new Recurring([25, 40]);
   /** What the game draws, and the cat. */
   readonly objects = [new Group(), this.cat.object] as const;
   /** 0 in the About section, 1 once the game has the globe. */

@@ -17,8 +17,6 @@ const REVEAL_RATE = 2;
 const DRIFT_DELAY = 1.6; // seconds after the last touch
 /** Within this angle the shown star counts as being at the front already. */
 const AT_FRONT = 0.12;
-/** Seconds it takes at most to get the black hole ready. */
-const HEAD_START = 8;
 /** It leaves the galaxy alone for this long after the last touch, in seconds. */
 const RESPECT = 5;
 
@@ -37,7 +35,7 @@ export class GalaxyStage implements Stage {
   /** Called with each galaxy as it starts to appear. */
   onModelShown: ((loaded: LoadedModel) => void) | null = null;
 
-  private readonly collapse = new Recurring([25, 35], [70, 110]);
+  private readonly collapse = new Recurring([70, 110]);
   private readonly starCount: number;
   private readonly turntable = new Turntable();
   private context: StageContext | null = null;
@@ -69,9 +67,11 @@ export class GalaxyStage implements Stage {
     this.context = context;
     this.hole.connect(context);
     // The one on show first, then the rest, so that switching is instant by the time anyone tries it.
-    for (const id of [this.galaxy.value, ...GALAXY_IDS.filter((other) => other !== this.galaxy.value)]) {
-      this.fetch(id).catch(ignoreFailure);
-    }
+    const ids = [this.galaxy.value, ...GALAXY_IDS.filter((other) => other !== this.galaxy.value)];
+    // The black hole comes last. It happens soon after the visitor gets here.
+    void Promise.allSettled(ids.map((id) => this.fetch(id))).then(() => {
+      if (!context.isStill) this.hole.load();
+    });
   }
 
   choose(id: GalaxyId): void {
@@ -159,8 +159,8 @@ export class GalaxyStage implements Stage {
     const { hole, collapse, turntable, layer } = this;
     if (hole.isHappening) return collapse.restart();
     if (still || presence < 1 || !layer.a) return;
-    if (collapse.left < HEAD_START) hole.load();
-    if (collapse.step(dt, !turntable.isHeld && turntable.idle > RESPECT && !layer.b)) hole.summon();
+    hole.load();
+    if (collapse.step(dt, hole.isReady && !turntable.isHeld && turntable.idle > RESPECT && !layer.b)) hole.summon();
   }
 
   private async fetch(id: GalaxyId): Promise<void> {
@@ -194,10 +194,12 @@ export class GalaxyStage implements Stage {
     } else {
       return;
     }
-    this.previousStars = this.stars;
-    this.stars = this.placeStars(id);
-    this.shownId = id;
-    this.goal = this.turntable.targetX + this.angleToFront(this.active.value, this.turntable.targetX);
+    if (id !== this.shownId) {
+      this.previousStars = this.stars;
+      this.stars = this.placeStars(id);
+      this.shownId = id;
+      this.goal = this.turntable.targetX + this.angleToFront(this.active.value, this.turntable.targetX);
+    }
     this.onModelShown?.(loaded);
   }
 

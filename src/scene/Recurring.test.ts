@@ -6,10 +6,9 @@ const run = (recurring: Recurring, seconds: number, isFree: (second: number) => 
   Array.from({ length: seconds }, (_, i) => i).filter((i) => recurring.step(1, isFree(i)));
 
 describe('Recurring', () => {
-  it('happens again and again, within its limits', () => {
-    const times = run(new Recurring([10, 15], [30, 40]), 1000);
-    expect(times[0]).toBeGreaterThanOrEqual(9);
-    expect(times[0]).toBeLessThanOrEqual(15);
+  it('happens soon, and then again and again within its limits', () => {
+    const times = run(new Recurring([30, 40]), 1000);
+    expect(times[0]).toBeLessThanOrEqual(1);
     for (let i = 1; i < times.length; i++) {
       expect(times[i]! - times[i - 1]!).toBeGreaterThanOrEqual(30);
       expect(times[i]! - times[i - 1]!).toBeLessThanOrEqual(41);
@@ -17,6 +16,6 @@ describe('Recurring', () => {
   });
 
   it('waits for a free moment', () => {
-    expect(run(new Recurring([10, 15], [30, 40]), 51, (i) => i >= 50)).toEqual([50]);
+    expect(run(new Recurring([30, 40]), 51, (i) => i >= 50)).toEqual([50]);
   });
 });

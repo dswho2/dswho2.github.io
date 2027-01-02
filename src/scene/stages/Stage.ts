@@ -36,6 +36,8 @@ export interface StageContext {
   invalidate(): void;
   /** Gets something that will be drawn later ready on the GPU, so that the page does not stall when it appears. */
   prepare(object: Object3D): Promise<void>;
+  /** True when motion is reduced. */
+  readonly isStill: boolean;
   /** How many points to draw compared to a large screen, from 0 to 1. */
   readonly detail: number;
 }

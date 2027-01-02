@@ -235,6 +235,7 @@ export class Scene {
         return loaded;
       },
       invalidate: this.invalidate,
+      isStill: this.reducedMotion.matches,
       prepare: async (object) => void (await this.renderer.compileAsync(object, this.camera, this.scene)),
       detail: this.isSmall ? SMALL_DETAIL : 1,
     };

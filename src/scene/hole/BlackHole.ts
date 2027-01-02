@@ -86,13 +86,17 @@ export class BlackHole {
     this.build(this.context).catch((error: unknown) => console.error('Could not draw the black hole.', error));
   }
 
+  get isReady(): boolean {
+    return this.disc !== null;
+  }
+
   get isHappening(): boolean {
     return this.start !== null;
   }
 
-  /** Lets the galaxy fall in, if everything is ready. */
+  /** Lets the galaxy fall in. */
   summon(): void {
-    if (this.disc) this.isWanted = true;
+    this.isWanted = true;
   }
 
   /** The galaxy was turned on to another project. */

@@ -3,14 +3,17 @@ import { lerp } from '../lib/math';
 /** In seconds. */
 type Range = readonly [min: number, max: number];
 
+/** Right after the visitor arrives, so that they know it exists and can look for ways to make it happen. */
+const FIRST: Range = [1, 2];
+
 /** Decides when something happens by itself. Never at the same moment, so that it does not feel like a loop. */
 export class Recurring {
   /** Seconds to go. */
-  left: number;
+  private left: number;
   private readonly every: Range;
 
-  constructor(first: Range, every: Range) {
-    this.left = pick(first);
+  constructor(every: Range) {
+    this.left = pick(FIRST);
     this.every = every;
   }
 

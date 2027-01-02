@@ -14,8 +14,6 @@ const DIMMED = color('#0f0407');
 const SPLASH = 0.5;
 const STIR = 0.2;
 const STIR_SPACING = 0.9;
-/** Seconds it takes at most to get the whale ready. */
-const HEAD_START = 8;
 
 /** The opening: a slow swell of embers, and the resume as a paper boat. */
 export class SeaStage implements Stage {
@@ -28,7 +26,7 @@ export class SeaStage implements Stage {
   readonly water = new Water();
   readonly boat = new Boat(this.water);
   readonly whale = new Whale(this.water);
-  private readonly leap = new Recurring([12, 18], [45, 75]);
+  private readonly leap = new Recurring([45, 75]);
   private readonly spray = new Spray();
   readonly objects = [this.spray.points, this.boat.mesh, this.whale.object];
   /** x, z and strength of the light around the boat. */
@@ -85,8 +83,8 @@ export class SeaStage implements Stage {
     const { whale, leap } = this;
     if (whale.isOut) return leap.restart();
     if (still || presence < 0.9) return;
-    if (leap.left < HEAD_START) whale.load();
-    if (leap.step(dt, this.boat.risen === 0)) whale.summon();
+    whale.load();
+    if (leap.step(dt, whale.isReady && this.boat.risen === 0)) whale.summon();
   }
 
   /** Tap for a splash, drag to stir. */
