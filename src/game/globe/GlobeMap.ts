@@ -2,6 +2,7 @@ import { Group, Matrix4, Vector2, Vector3, Vector4, type Texture, type Vector3Li
 import { clamp, lerp, smootherstep } from '../../lib/math';
 import { GLOBE_RADIUS, toSphere, type Place } from '../../scene/models/earth';
 import type { GlobeOverlay, GlobeView } from '../../scene/stages/GlobeStage';
+import type { Flight } from '../flight';
 import type { Atlas, Region } from './Atlas';
 import { GlobeLines, type LineStyle } from './GlobeLines';
 import { Pins } from './Pins';
@@ -19,7 +20,7 @@ export const OUTLINES = {
   cityInFinale: { color: [1, 0.86, 0.5], width: 1.7, rest: 1 },
   crossed: { color: [0.66, 0.93, 1], width: 1.7, rest: 0.85 },
 } as const satisfies Record<string, LineStyle>;
-const FLIGHT: Omit<LineStyle, 'color'> = { width: 2.6, rest: 1 };
+const FLIGHT_STYLE: Omit<LineStyle, 'color'> = { width: 2.6, rest: 1 };
 
 /** With reduced motion time stands still. Then everything that waits for its moment is shown at once. */
 const ALL_SHOWN = 100;
@@ -101,18 +102,16 @@ export class GlobeMap implements GlobeOverlay {
   }
 
   /** A line through the air, along the shortest way. It fades from the color of the guess to that of the answer. */
-  flight(from: Place, to: Place, delay: number, duration: number): void {
-    const a = new Vector3(...toSphere(from, 1));
-    const b = new Vector3(...toSphere(to, 1));
-    const angle = a.angleTo(b);
+  flight(flight: Flight): void {
+    const { angle } = flight;
     const steps = Math.round(clamp(angle * 90, 16, 160));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const point = a.clone().multiplyScalar(Math.sin((1 - t) * angle)).addScaledVector(b, Math.sin(t * angle));
-      point.setLength(GLOBE_RADIUS + 0.006 + Math.sin(t * Math.PI) * Math.min(0.42, angle * 0.24));
+      const height = 0.006 + Math.sin(t * Math.PI) * Math.min(0.42, angle * 0.24);
+      const point = new Vector3(...toSphere(flight.placeAt(t), GLOBE_RADIUS + height));
       const { guess, answer } = COLORS;
       const color = [lerp(guess[0], answer[0], t), lerp(guess[1], answer[1], t), lerp(guess[2], answer[2], t)] as const;
-      this.lines.add(point, i < steps ? 0 : -1, { style: { ...FLIGHT, color }, time: this.now + delay + t * duration });
+      this.lines.add(point, i < steps ? 0 : -1, { style: { ...FLIGHT_STYLE, color }, time: this.now + flight.timeAt(t) });
     }
   }
 

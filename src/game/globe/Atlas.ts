@@ -210,7 +210,7 @@ export function nameSpot(country: Region): { place: Place; width: number } {
   return { place: { latitude, longitude }, width: Math.min(1.6, width) };
 }
 
-const PLURAL = /^(United|Netherlands|Philippines|Bahamas|Maldives|Republic|DR |Central African|Dominican Rep|Isle)|Islands$|Territory$|Lands$/;
+const PLURAL = /^(United|Netherlands|Philippines|Bahamas|Maldives|Republic|DR |Central African|Dominican Rep|Isle|Gambia|Vatican)|Islands$|Territory$|Lands$|Glacier$/;
 const SEA_WITHOUT_ARTICLE = /(Bay|Hai|Inlet|Sound)$/;
 
 /** "You guessed Libya", but "You guessed the Indian Ocean". */

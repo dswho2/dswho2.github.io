@@ -16,8 +16,8 @@ export type Tier = keyof typeof tiers;
 /** These belong to France, but have their own outlines on the map. */
 const FRENCH_TERRITORIES = new Set(['French Guiana', 'Guadeloupe', 'Martinique', 'Mayotte', 'Réunion']);
 
-/** What the map calls the country of a city. "The Bahamas" is "Bahamas" there. */
+/** What the map calls the country of a city. */
 export const countryNameOf = ({ region, country }: City): string =>
-  country === 'France' && FRENCH_TERRITORIES.has(region) ? region : country.replace(/^The /, '');
+  country === 'France' && FRENCH_TERRITORIES.has(region) ? region : country;
 
 export const CITIES: Record<Tier, readonly City[]> = tiers;

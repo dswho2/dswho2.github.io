@@ -41,6 +41,8 @@ const COUNTRY_NAMES = {
   'S. Geo. and the Is.': 'South Georgia',
   'S. Sudan': 'South Sudan',
   'Solomon Is.': 'Solomon Islands',
+  'St-Barthélemy': 'Saint Barthélemy',
+  'St-Martin': 'Saint Martin',
   'St. Kitts and Nevis': 'Saint Kitts and Nevis',
   'St. Pierre and Miquelon': 'Saint Pierre and Miquelon',
   'St. Vin. and Gren.': 'Saint Vincent and the Grenadines',
@@ -92,13 +94,22 @@ const arcs = topology.arcs.map((steps) => {
   return rounded.length > 1 ? rounded : [rounded[0], rounded[0]];
 });
 const { geometries } = topology.objects.countries;
-/** These count as France here, but nobody who taps South America means to say France. West, south, east and north. */
+/**
+ * These are part of another shape here, but nobody who taps South America means to say France.
+ * West, south, east and north.
+ */
 const OVERSEAS = {
-  'French Guiana': [-56, 0, -50, 7],
-  Guadeloupe: [-62, 15.7, -60.9, 16.6],
-  Martinique: [-61.4, 14.3, -60.7, 15],
-  Réunion: [55, -21.5, 56, -20.7],
-  Mayotte: [44.9, -13.1, 45.4, -12.5],
+  France: {
+    'French Guiana': [-56, 0, -50, 7],
+    Guadeloupe: [-62, 15.7, -60.9, 16.6],
+    Martinique: [-61.4, 14.3, -60.7, 15],
+    Réunion: [55, -21.5, 56, -20.7],
+    Mayotte: [44.9, -13.1, 45.4, -12.5],
+  },
+  'Indian Ocean Ter.': {
+    'Christmas Island': [105, -11, 106, -10],
+    'Cocos Islands': [96, -13, 97.5, -11],
+  },
 };
 
 const countries = geometries.map(({ type, arcs: pieces, properties: { name } }) => ({
@@ -106,19 +117,22 @@ const countries = geometries.map(({ type, arcs: pieces, properties: { name } }) 
   polygons: type === 'Polygon' ? [pieces] : pieces,
 }));
 const shapeOf = ({ polygons }) => polygonsOf(feature(topology, { type: 'MultiPolygon', arcs: polygons }).geometry);
-const france = countries.find(({ name }) => name === 'France');
-const overseasNames = shapeOf(france).map(([[[x, y]]]) =>
-  Object.keys(OVERSEAS).find((name) => {
-    const [west, south, east, north] = OVERSEAS[name];
-    return x > west && x < east && y > south && y < north;
-  }),
-);
-for (const name of Object.keys(OVERSEAS)) {
-  const polygons = france.polygons.filter((_, i) => overseasNames[i] === name);
-  if (!polygons.length) throw new Error(`${name} is not on the map.`);
-  countries.push({ name, polygons });
+for (const [parentName, parts] of Object.entries(OVERSEAS)) {
+  const parent = countries.find(({ name }) => name === parentName);
+  const names = shapeOf(parent).map(([[[x, y]]]) =>
+    Object.keys(parts).find((name) => {
+      const [west, south, east, north] = parts[name];
+      return x > west && x < east && y > south && y < north;
+    }),
+  );
+  for (const name of Object.keys(parts)) {
+    const polygons = parent.polygons.filter((_, i) => names[i] === name);
+    if (!polygons.length) throw new Error(`${name} is not on the map.`);
+    countries.push({ name, polygons });
+  }
+  parent.polygons = parent.polygons.filter((_, i) => !names[i]);
+  if (!parent.polygons.length) countries.splice(countries.indexOf(parent), 1);
 }
-france.polygons = france.polygons.filter((_, i) => !overseasNames[i]);
 const shapes = countries.map(shapeOf);
 
 const cities = Object.values(JSON.parse(readFileSync(new URL('src/game/cities.json', root), 'utf8'))).flat();

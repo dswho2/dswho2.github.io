@@ -54,8 +54,15 @@ describe('the atlas', () => {
     `);
   });
 
+  it('writes the names of countries in full', () => {
+    const shortened = atlas.countries.map(({ name }) => name).filter((name) => /\.(?!S\.)(?! Virgin)|^St\b/.test(name));
+    expect(shortened).toEqual([]);
+  });
+
   it.each([
     ['Libya', 27, 17],
+    ['Bahamas', 25.06, -77.34],
+    ['Christmas Island', -10.49, 105.63],
     ['France', 46.5, 2.5],
     ['French Guiana', 4, -53],
     ['Lesotho', -29.5, 28.2], // a hole in South Africa

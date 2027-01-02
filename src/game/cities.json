@@ -224,7 +224,7 @@
     { "name": "Manama", "local": "المنامة", "lang": "ar", "region": "Manama Governorate", "country": "Bahrain", "latitude": 26.228, "longitude": 50.586 },
     { "name": "Cartagena", "region": "Bolívar", "country": "Colombia", "latitude": 10.398, "longitude": -75.493 },
     { "name": "Nagoya", "local": "名古屋", "lang": "ja", "region": "Aichi", "country": "Japan", "latitude": 35.181, "longitude": 136.906 },
-    { "name": "Nassau", "region": "New Providence", "country": "The Bahamas", "latitude": 25.058, "longitude": -77.343 },
+    { "name": "Nassau", "region": "New Providence", "country": "Bahamas", "latitude": 25.058, "longitude": -77.343 },
     { "name": "Christchurch", "region": "Canterbury", "country": "New Zealand", "latitude": -43.533, "longitude": 172.633 },
     { "name": "Rotterdam", "region": "South Holland", "country": "Netherlands", "latitude": 51.922, "longitude": 4.479 },
     { "name": "Manaus", "region": "Amazonas", "country": "Brazil", "latitude": -3.102, "longitude": -60.025 },

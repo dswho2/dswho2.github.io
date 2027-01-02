@@ -15,6 +15,8 @@ const CLOSEST_REVEAL = 6;
 const DISTANCE = 8.2;
 const DENSITY = 0.62;
 const PORTRAIT_RETREAT = 1.6;
+/** The part of a tour in which the view catches up with it, from wherever it was. */
+const CATCH_UP = 0.55;
 const REVEAL_RATE = 2;
 const DRIFT_DELAY = 2.5; // seconds after the last touch
 export const MAX_ZOOM = 10;
@@ -35,6 +37,16 @@ export interface GlobeView {
   pixelsPerRadian: number;
   /** The size of an average point. */
   pointSize: number;
+}
+
+/** A way over the globe for the view to follow. Seconds count from the moment it sets off. */
+export interface Tour {
+  /** Where it ends. */
+  readonly to: Place;
+  /** Between both ends, in radians. */
+  readonly angle: number;
+  readonly landing: number;
+  viewAt(seconds: number): Place;
 }
 
 /** Something that the game draws over the globe. */
@@ -78,6 +90,8 @@ export class GlobeStage implements Stage {
   private goal: { x: number; y: number } | null = null;
   /** The place to turn to. The goal follows from it, because the camera moves too. */
   private target: Place | null = null;
+  /** On its way to the target. `x` and `y` are how the globe stood at the start. */
+  private tour: { path: Tour; start: number; x: number; y: number; goalX: number } | null = null;
   private overlay: GlobeOverlay | null = null;
 
   constructor({ coordinates }: Profile) {
@@ -110,7 +124,7 @@ export class GlobeStage implements Stage {
 
   setPlaying(isPlaying: boolean): void {
     this.isPlaying = isPlaying;
-    this.goal = this.target = null;
+    this.goal = this.target = this.tour = null;
     this.isFinale = false;
     this.wantedZoom = 1;
     if (!isPlaying) this.turntable.idle = DRIFT_DELAY;
@@ -120,7 +134,7 @@ export class GlobeStage implements Stage {
   setFinale(isFinale: boolean): void {
     if (this.isFinale === isFinale) return;
     this.isFinale = isFinale;
-    this.target = null;
+    this.target = this.tour = null;
     this.goal = isFinale ? { x: this.turntable.targetX, y: -0.2 } : null;
   }
 
@@ -132,21 +146,18 @@ export class GlobeStage implements Stage {
     this.wantedZoom = clamp(zoom, 1, MAX_ZOOM);
   }
 
-  /** Turns the globe until a place is the one nearest to the viewer. */
-  face(place: Place): void {
-    this.target = place;
-  }
-
-  /** Turns to a place, as close as it can while another one stays in view. */
-  faceWith(place: Place, other: Place): void {
-    const angle = new Vector3(...toSphere(place, 1)).angleTo(new Vector3(...toSphere(other, 1)));
-    this.face(place);
-    this.zoomTo(Math.min(CLOSEST_REVEAL, 0.45 / Math.max(0.02, angle)));
+  /** Travels along a path, and stays at its end, as close as it can while the start is in view. */
+  follow(path: Tour): void {
+    const { targetX: x, targetY: y } = this.turntable;
+    this.target = path.to;
+    this.tour = { path, start: this.frame?.time ?? 0, x, y, goalX: x };
+    this.turntable.speedX = this.turntable.speedY = 0;
+    this.zoomTo(Math.min(CLOSEST_REVEAL, 0.45 / Math.max(0.02, path.angle)));
   }
 
   /** Turns it by steps, for the arrow keys. */
   nudge(dx: number, dy: number): void {
-    this.target = null;
+    this.target = this.tour = null;
     const from = this.goal ?? { x: this.turntable.targetX, y: this.turntable.targetY };
     this.goal = { x: from.x + dx / this.zoom, y: clamp(from.y + dy / this.zoom, -2, 1) };
   }
@@ -242,7 +253,7 @@ export class GlobeStage implements Stage {
     return {
       ...ball,
       drag: (...movement) => {
-        this.goal = this.target = null;
+        this.goal = this.target = this.tour = null;
         ball.drag(...movement);
       },
       release: (outcome, at) => {
@@ -270,8 +281,11 @@ export class GlobeStage implements Stage {
       return;
     }
     turntable.step(dt);
-    if (turntable.isHeld) return;
-    if (this.goal) {
+    if (turntable.isHeld) {
+      this.tour = null;
+    } else if (this.tour) {
+      this.travel(this.tour, time);
+    } else if (this.goal) {
       const pull = damping(3.6, dt);
       turntable.speedX = turntable.speedY = 0;
       turntable.targetX = lerp(turntable.targetX, this.goal.x, pull);
@@ -287,8 +301,20 @@ export class GlobeStage implements Stage {
     }
   }
 
+  private travel(tour: NonNullable<GlobeStage['tour']>, time: number): void {
+    const { turntable } = this;
+    const { path, start, x, y } = tour;
+    const seconds = time - start;
+    const goal = this.goalFor(path.viewAt(seconds), tour.goalX);
+    tour.goalX = goal.x;
+    const caughtUp = smootherstep(clamp(seconds / (path.landing * CATCH_UP)));
+    turntable.targetX = lerp(x, goal.x, caughtUp);
+    turntable.targetY = lerp(y, goal.y, caughtUp);
+    if (seconds >= path.landing) this.tour = null;
+  }
+
   /** How to turn the globe so that a place is straight below the camera, which is not straight above the middle. */
-  private goalFor(place: Place): { x: number; y: number } {
+  private goalFor(place: Place, near = this.turntable.targetX): { x: number; y: number } {
     const [x, y, z] = toSphere(place, 1);
     const toCamera = TOWARD.copy(this.shot.position).sub(this.center).normalize();
     const reach = Math.hypot(x, z);
@@ -298,7 +324,7 @@ export class GlobeStage implements Stage {
     const tilt = Math.atan2(y, reach * Math.cos(side)) - Math.atan2(toCamera.y, toCamera.z);
     const turn = spin + this.homeLongitude - this.homeOffset;
     return {
-      x: this.turntable.targetX + wrapAngle(turn - this.turntable.targetX),
+      x: near + wrapAngle(turn - near),
       y: clamp(tilt - TILT, -2, 1),
     };
   }

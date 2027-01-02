@@ -2,9 +2,10 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { clamp } from '../lib/math';
 import type { Scene } from '../scene/Scene';
 import type { Atlas } from './globe/Atlas';
+import { Flight } from './flight';
 import { GlobeMap, OUTLINES } from './globe/GlobeMap';
 import { loadWorld } from './globe/loadWorld';
-import { crossingTime, FINALE_TIMING, REVEAL_TIMING, type Findings } from './reveal';
+import { FINALE_TIMING, revealFlight, type Findings } from './reveal';
 import type { Result } from './score';
 import type { Game } from './useGame';
 
@@ -50,21 +51,22 @@ export function useGlobeMarks(
     if (phase === 'ask') {
       if (pin) map.pin(pin, 'guess', 0);
     } else if (phase === 'reveal') {
-      const { guess, city } = results[round]!;
-      const { flight, flightDuration, landing } = REVEAL_TIMING;
+      const result = results[round]!;
+      const { guess, city } = result;
+      const flight = revealFlight(result);
       map.pin(guess, 'guess', 0);
-      map.flight(guess, city, flight, flightDuration);
-      map.pin(city, 'answer', landing);
-      map.pulse(city, landing);
-      if (findings[round]) outlineCountries(map, findings[round], results[round]!);
+      map.flight(flight);
+      map.pin(city, 'answer', flight.landing);
+      map.pulse(city, flight.landing);
+      if (findings[round]) outlineCountries(map, findings[round], result, flight);
     } else {
       results.forEach(({ guess, city }, i) => {
         const start = FINALE_TIMING.first + i * FINALE_TIMING.step;
-        const landing = start + FINALE_TIMING.flightDuration;
+        const flight = new Flight(guess, city, start, () => FINALE_TIMING.flightDuration);
         map.pin(guess, 'guess', start);
-        map.flight(guess, city, start, FINALE_TIMING.flightDuration);
-        map.pin(city, 'answer', landing);
-        if (findings[i]) map.outline(findings[i].cityCountry, city, landing, OUTLINES.cityInFinale);
+        map.flight(flight);
+        map.pin(city, 'answer', flight.landing);
+        if (findings[i]) map.outline(findings[i].cityCountry, city, flight.landing, OUTLINES.cityInFinale);
       });
     }
     map.commit();
@@ -74,8 +76,7 @@ export function useGlobeMarks(
   useEffect(() => {
     const { globe } = scene.stages;
     if (phase === 'reveal') {
-      const { guess, city } = results[round]!;
-      globe.faceWith(city, guess);
+      globe.follow(revealFlight(results[round]!));
     } else {
       globe.zoomTo(1);
     }
@@ -86,10 +87,15 @@ export function useGlobeMarks(
 }
 
 /** Each country lights up as the line gets to it. The one of the city comes last, on top of its neighbors. */
-function outlineCountries(map: GlobeMap, { guessed, cityCountry, isRightCountry, crossed }: Findings, { guess, city }: Result) {
-  for (const crossing of crossed) map.outline(crossing.country, crossing.at, crossingTime(crossing), OUTLINES.crossed);
+function outlineCountries(
+  map: GlobeMap,
+  { guessed, cityCountry, isRightCountry, crossed }: Findings,
+  { guess, city }: Result,
+  flight: Flight,
+): void {
+  for (const { country, at, progress } of crossed) map.outline(country, at, flight.timeAt(progress), OUTLINES.crossed);
   if (guessed?.isLand && !isRightCountry) map.outline(guessed, guess, 0.1, OUTLINES.guessed);
-  map.outline(cityCountry, city, REVEAL_TIMING.landing, OUTLINES.city);
+  map.outline(cityCountry, city, flight.landing, OUTLINES.city);
 }
 
 /** Taps, the wheel, pinching and the keyboard. Turning the globe by hand is part of the scene. */
