@@ -42,3 +42,17 @@ export function splitAtSeams(line) {
   }
   return parts.filter((part) => part.length > 1);
 }
+
+export const isInside = (x, y, ring) =>
+  ring.reduce((inside, [x1, y1], i) => {
+    const [x0, y0] = ring.at(i - 1);
+    return y0 > y !== y1 > y && x < ((x1 - x0) * (y - y0)) / (y1 - y0) + x0 ? !inside : inside;
+  }, false);
+
+/** West, south, east and north. */
+export const boundsOf = (ring) => {
+  const [xs, ys] = [ring.map(([x]) => x), ring.map(([, y]) => y)];
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+};
+
+export const polygonsOf = ({ type, coordinates }) => (type === 'Polygon' ? [coordinates] : coordinates);

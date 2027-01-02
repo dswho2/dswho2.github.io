@@ -44,8 +44,8 @@ The game on the globe. Each day has five cities, the same for everyone, and they
 There is no server: the day's number picks the cities, and the score is kept in the browser.
 
 The cities are in `src/game/cities.json`, in three groups by how hard they are to find. A day has two easy ones, two
-medium and one hard one. To move a city to another group, move its line. After adding one, run `npm run data:countries`
-so that its country can be outlined. Any change to the list also changes which cities come up on which day.
+medium and one hard one. To move a city to another group, move its line. After adding one, run `npm run data:world`
+so that its country is known. Any change to the list also changes which cities come up on which day.
 
 `/game/` is a short link that opens the game.
 
@@ -103,8 +103,10 @@ changes when you scroll or click.
 ## Data
 
 Land, coastlines and borders come from [Natural Earth](https://www.naturalearthdata.com/) 1:50m, which is public domain.
-`npm run data:earth` and
-`npm run data:countries` rebuild them. The galaxies are modeled on the shapes of the real ones, not on survey data.
+`npm run data:earth` rebuilds
+them for the page, and `npm run data:world` the countries, seas, islands and lakes of the game, which downloads finer maps
+than the package has. The satellite picture in the game is NASA's [Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble),
+also public domain. The galaxies are modeled on the shapes of the real ones, not on survey data.
 
 The outlines of Summoner's Rift and the Twisted Treeline were traced from in-game minimaps. This site isn't endorsed by
 Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing

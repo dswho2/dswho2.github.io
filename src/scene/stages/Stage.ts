@@ -8,6 +8,8 @@ export interface Viewport {
   width: number;
   height: number;
   orientation: Orientation;
+  /** Pixels on the canvas per CSS pixel. Goes down when frames run late. */
+  pixelRatio: number;
 }
 
 /** Everything that changes from one frame to the next. */

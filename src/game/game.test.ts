@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeLines } from '../scene/data/codec';
 import { CITIES } from './cities';
 import { citiesOf, dayNumber, untilTomorrow } from './daily';
-import countries from './data/countries.json';
 import { addGuess, parseProgress, startDay, type Progress } from './progress';
 import { FULL_SCORE, judge, milesBetween, pointsFor, shareText, totalOf, WEIGHTS } from './score';
 
@@ -11,23 +8,11 @@ const all = Object.values(CITIES).flat();
 const names = (day: number) => citiesOf(day).map(({ name }) => name);
 
 describe('the cities', () => {
-  it('are listed once, in places that exist, each with a fact', () => {
+  it('are listed once, in places that exist', () => {
     expect(new Set(all.map(({ name }) => name)).size).toBe(all.length);
-    for (const { name, latitude, longitude, fact } of all) {
+    for (const { name, latitude, longitude } of all) {
       expect(Math.abs(latitude), name).toBeLessThan(90);
       expect(Math.abs(longitude), name).toBeLessThanOrEqual(180);
-      expect(fact, name).toMatch(/^[A-Z].{15,120}\.$/);
-    }
-  });
-
-  it('all have a country outline near them', () => {
-    const bytes = new Uint8Array(readFileSync(new URL('./data/countries.bin', import.meta.url)));
-    const byCity: Record<string, number> = countries.byCity;
-    for (const { name, latitude, longitude } of all) {
-      const country = byCity[name]!;
-      const lines = decodeLines(bytes.subarray(countries.starts[country], countries.starts[country + 1]));
-      const nearest = Math.min(...lines.flat().map(([x, y]) => Math.hypot(x - longitude, y - latitude)));
-      expect(nearest, name).toBeLessThan(25);
     }
   });
 });

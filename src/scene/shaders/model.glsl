@@ -18,12 +18,6 @@ Dot resting(Layer layer, vec4 point, vec4 color) {
   } else if (behavior == BEHAVIOR_BORDER) {
     brightness *= layer.borders;
   }
-  if (layer.pulse.w >= 0. && length(p) < 2.5) {
-    float front = (acos(clamp(dot(normalize(p), layer.pulse.xyz), -1., 1.)) - layer.pulse.w) * 8.;
-    float glow = exp(-front * front) * smoothstep(1.9, .2, layer.pulse.w) * step(.001, brightness);
-    p *= 1. + glow * .055;
-    brightness += glow * .75;
-  }
   return Dot(p, brightness, color.rgb, 1.);
 }
 

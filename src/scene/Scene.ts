@@ -57,7 +57,7 @@ export class Scene {
   private readonly background = new Color();
   private readonly lookAt = new Vector3();
 
-  private viewport: Viewport = { width: 1, height: 1, orientation: 'landscape' };
+  private viewport: Viewport = { width: 1, height: 1, orientation: 'landscape', pixelRatio: 1 };
   private scrollMap: ScrollMap | null = null;
   private scroll = window.scrollY;
   private position = { index: 0, progress: 0 };
@@ -264,7 +264,7 @@ export class Scene {
     this.scrollMap = new ScrollMap(sections, height, this.page.offsetTop + this.page.offsetHeight);
     this.stages.canyon.setSection(sections[this.order.indexOf('canyon')] ?? { top: 0, height });
     if (width !== this.viewport.width || height !== this.viewport.height) {
-      this.viewport = { width, height, orientation };
+      this.viewport = { ...this.viewport, width, height, orientation };
       this.camera.aspect = width / height;
       this.camera.fov = FIELD_OF_VIEW[orientation];
       this.camera.updateProjectionMatrix();
@@ -277,6 +277,7 @@ export class Scene {
     const { width, height } = this.viewport;
     const { pixelRatio: limit, share } = this.governor.quality;
     const pixelRatio = Math.min(limit, devicePixelRatio);
+    this.viewport = { ...this.viewport, pixelRatio };
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
     this.haze.resize(width * pixelRatio, height * pixelRatio);
@@ -360,6 +361,7 @@ export class Scene {
     uniforms.time.value = frame.time;
     uniforms.progress.value = progress;
     uniforms.density.value = lerp(from.density, to.density, eased);
+    this.field.points.visible = uniforms.density.value > 0.001;
     this.background.lerpColors(from.background, to.background, eased);
     this.field.setLayers(from.layer, to.layer);
 

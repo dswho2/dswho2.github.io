@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { layOutStarLabels } from './starLabels';
 
 const surroundings = {
-  viewport: { width: 1000, height: 600, orientation: 'landscape' as const },
+  viewport: { width: 1000, height: 600, orientation: 'landscape' as const, pixelRatio: 1 },
   details: { left: 0, top: 200, width: 300, height: 300 },
   picker: { left: 0, top: 540, width: 1000, height: 60 },
 };

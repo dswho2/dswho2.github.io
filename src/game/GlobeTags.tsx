@@ -1,56 +1,156 @@
-import { useRef } from 'react';
-import { clamp } from '../lib/math';
+import { useEffect, useRef } from 'react';
+import { clamp, damping } from '../lib/math';
+import type { Scene } from '../scene/Scene';
 import { useSceneFrame } from '../scene/SceneContext';
 import type { Place } from '../scene/models/earth';
+import type { Viewport } from '../scene/stages/Stage';
+import { MAX_ZOOM } from '../scene/stages/GlobeStage';
+import { pinScaleAt } from './globe/GlobeMap';
 import styles from './GlobeTags.module.css';
 
-export interface Tag {
-  label: string;
+interface PinTag {
   kind: 'guess' | 'answer';
+  label: string;
+  /** A second, smaller line. */
+  detail?: string;
   place: Place;
+  /** The pin at the other end of the line. The name goes on the side away from it. */
+  partner?: Place;
   /** Seconds before it appears. */
   delay: number;
 }
 
-const HEIGHT = { guess: 0.05, answer: 0.17 };
-const LINE = 25; // pixels between two names
-const GAP = 14;
+interface CountryTag {
+  kind: 'country';
+  label: string;
+  /** The middle of the country. */
+  place: Place;
+  /** Of the country, in radians. */
+  width: number;
+  delay: number;
+}
 
-/** Names beside the pins. They move out of each other's way and fade as they turn to the far side. */
+export type Tag = PinTag | CountryTag;
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const PIN_HEIGHT = { guess: 0.05, answer: 0.17 };
+const GAP = 16; // pixels between a pin and its name
+const MARGIN = 4;
+/** At this zoom every country shows its name, whether there is room or not. */
+const ALL_NAMES_ZOOM = MAX_ZOOM * 0.88;
+
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width + 3 && a.x + a.width + 3 > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+/**
+ * Names on the globe. Those of the two pins stand beside them. The name of a country stays in the middle of it, and is
+ * only there while it has room. The closer the globe, the less room it needs. Names fade as they turn to the far side.
+ *
+ * They keep off everything in the same parent that is marked with `data-keep-clear`.
+ */
 export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
   const listRef = useRef<HTMLDivElement>(null);
-  const widthsRef = useRef<number[]>([]);
+  const keepClearRef = useRef<Box[]>([]);
+  const sizesRef = useRef<{ width: number; height: number }[]>([]);
+  const opacitiesRef = useRef<number[]>([]);
 
-  useSceneFrame((scene, { viewport }) => {
+  useEffect(() => {
+    const elements = [...listRef.current!.parentElement!.querySelectorAll('[data-keep-clear]')];
+    const measure = () => {
+      keepClearRef.current = elements
+        .map((element) => element.getBoundingClientRect())
+        .filter(({ width }) => width > 0)
+        .map(({ x, y, width, height }) => ({
+          x: x - MARGIN,
+          y: y - MARGIN,
+          width: width + 2 * MARGIN,
+          height: height + 2 * MARGIN,
+        }));
+    };
+    // Calls back once for the sizes at the start too.
+    const observer = new ResizeObserver(measure);
+    for (const element of elements) observer.observe(element);
+    addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      removeEventListener('resize', measure);
+    };
+  }, []);
+
+  useSceneFrame((scene, { viewport, dt, still }) => {
     const { globe } = scene.stages;
-    const placed: { x: number; y: number; width: number }[] = [];
+    const taken: Box[] = [];
     [...listRef.current!.children].forEach((element, i) => {
-      const { place, kind } = tags[i]!;
-      const { style } = element as HTMLElement;
-      const { position, facing } = globe.locate(place, HEIGHT[kind]);
-      const opacity = clamp((facing - 0.03) * 9) * globe.focus;
-      style.opacity = opacity.toFixed(2);
-      if (!opacity) return;
-      const width = (widthsRef.current[i] ??= (element as HTMLElement).offsetWidth);
-      const spot = scene.toScreen(position);
-      const x = spot.x + width + 20 > viewport.width ? spot.x - width - GAP : spot.x + GAP;
-      let y = spot.y - 13;
-      for (const other of placed) {
-        const overlaps = Math.abs(other.y - y) < LINE - 1 && x < other.x + other.width && x + width > other.x;
-        if (overlaps) y = other.y + (y < other.y ? -LINE : LINE);
-      }
-      placed.push({ x, y, width });
-      style.transform = `translate(${x}px, ${y}px)`;
+      const tag = tags[i];
+      if (!tag || !(element instanceof HTMLElement)) return;
+      const size = (sizesRef.current[i] ??= { width: element.offsetWidth, height: element.offsetHeight });
+      const { box, opacity } =
+        tag.kind === 'country'
+          ? placeCountry(scene, tag, size, viewport, keepClearRef.current, taken)
+          : placePin(scene, tag, size, viewport);
+      if (opacity > 0.1) taken.push(box);
+      // Country names come and go as the globe moves, so they fade.
+      const before = opacitiesRef.current[i] ?? 0;
+      const shown = tag.kind === 'country' && !still ? before + (opacity - before) * damping(12, dt) : opacity;
+      opacitiesRef.current[i] = shown;
+      element.style.opacity = (shown * globe.focus).toFixed(2);
+      element.style.transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px)`;
     });
   });
 
   return (
     <div ref={listRef} aria-hidden="true">
-      {tags.map(({ label, kind, delay }) => (
-        <span key={`${kind} ${label}`} className={`${styles.tag} ${styles[kind]}`}>
-          <span style={{ animationDelay: `${delay}s` }}>{label}</span>
+      {tags.map((tag) => (
+        <span key={`${tag.kind} ${tag.label}`} className={`${styles.tag} ${styles[tag.kind]}`}>
+          <span style={{ animationDelay: `${tag.delay}s` }}>
+            {tag.label}
+            {tag.kind !== 'country' && tag.detail && <small>{tag.detail}</small>}
+          </span>
         </span>
       ))}
     </div>
   );
+}
+
+type Placed = { box: Box; opacity: number };
+type Size = Pick<Box, 'width' | 'height'>;
+
+function placePin(scene: Scene, { kind, place, partner }: PinTag, { width, height }: Size, viewport: Viewport): Placed {
+  const { globe } = scene.stages;
+  const lift = PIN_HEIGHT[kind] * pinScaleAt(globe.zoom);
+  const { position, facing } = globe.locate(place, lift);
+  const { x, y } = scene.toScreen(position);
+  const [left, right] = [x - GAP - width, x + GAP];
+  const isPartnerRight = partner !== undefined && scene.toScreen(globe.locate(partner, lift).position).x > x;
+  const goesLeft = right + width + 6 > viewport.width || (isPartnerRight && left > 8);
+  return {
+    box: { x: goesLeft ? left : right, y: y - 13, width, height },
+    opacity: clamp((facing - 0.03) * 9),
+  };
+}
+
+function placeCountry(
+  scene: Scene,
+  { place, width: countryWidth }: CountryTag,
+  { width, height }: Size,
+  viewport: Viewport,
+  keepClear: readonly Box[],
+  taken: readonly Box[],
+): Placed {
+  const { globe } = scene.stages;
+  const { position, facing } = globe.locate(place, 0);
+  const { x, y } = scene.toScreen(position);
+  const box = { x: x - width / 2, y: y - height / 2, width, height };
+  const closeness = clamp((globe.zoom - 1) / (ALL_NAMES_ZOOM - 1));
+  const isInView = facing > 0.1 && x > MARGIN && y > MARGIN && x < viewport.width - MARGIN && y < viewport.height - MARGIN;
+  const fits =
+    closeness === 1 ||
+    (countryWidth * globe.pixelsPerRadian > width * 0.95 * (1 - closeness) && !taken.some((other) => overlaps(box, other)));
+  return { box, opacity: Number(isInView && fits && !keepClear.some((other) => overlaps(box, other))) };
 }

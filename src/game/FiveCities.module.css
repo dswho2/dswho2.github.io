@@ -24,6 +24,8 @@
 }
 
 :global(:root):has(.game) body {
+  /* Also seen beside the game, where the scrollbar was. */
+  background: #03101c;
   touch-action: none;
 }
 
@@ -124,6 +126,11 @@
 }
 
 .points b {
+  font-weight: 650;
+}
+
+.guessed b {
+  color: #ffb097;
   font-weight: 650;
 }
 
@@ -278,11 +285,6 @@
   .country {
     margin-top: 4px;
     font-size: 18px;
-  }
-
-  .fact {
-    font-size: 16px;
-    line-height: 1.4;
   }
 
   .actions {

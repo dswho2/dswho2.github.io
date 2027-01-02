@@ -16,8 +16,6 @@ struct Layer {
   float reveal;
   // Brightness of country borders.
   float borders;
-  // A ring of light that spreads over a sphere: the direction it started from, and its angle. Below 0 there is none.
-  vec4 pulse;
 };
 
 // Place in a square from -1 to 1, a size variation, and a random number that staggers every transition.

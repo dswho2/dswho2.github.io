@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import button from '../components/Button.module.css';
 import type { Scene } from '../scene/Scene';
 import { useSceneFrame } from '../scene/SceneContext';
@@ -6,10 +6,12 @@ import type { City } from './cities';
 import { CountUp } from './CountUp';
 import { untilTomorrow } from './daily';
 import styles from './FiveCities.module.css';
+import { inSentence } from './globe/Atlas';
 import { GlobeTags, type Tag } from './GlobeTags';
+import { investigate, revealTags, type Findings } from './reveal';
 import { FULL_SCORE, shareText, totalOf, WEIGHTS, type Result } from './score';
 import { useGame, type Game } from './useGame';
-import { useGlobeControls, useGlobeMarks } from './useGlobe';
+import { useGlobeControls, useGlobeMap, useGlobeMarks } from './useGlobe';
 
 interface FiveCitiesProps {
   scene: Scene;
@@ -37,7 +39,9 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
   // Each step has its own button, so the focus returns to the panel, from where Enter works too.
   useEffect(() => panelRef.current!.focus({ preventScroll: true }), [phase, round]);
 
-  useGlobeMarks(scene, game);
+  const { map, atlas } = useGlobeMap(scene);
+  const findings = useMemo(() => (atlas ? results.map((result) => investigate(atlas, result)) : []), [atlas, results]);
+  useGlobeMarks(scene, map, game, findings);
   useGlobeControls(scene, {
     onPlace: game.movePin,
     onConfirm: phase === 'ask' ? game.lockIn : phase === 'reveal' ? game.next : () => undefined,
@@ -56,21 +60,21 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
 
   return (
     <div className={styles.game} data-phase={phase} role="region" aria-label="Five Cities game">
-      <div className={styles.bar} data-no-drag>
+      <div className={styles.bar} data-no-drag data-keep-clear>
         <b>Five Cities</b>
         <button type="button" onClick={onClose}>
           Back to site
         </button>
       </div>
-      <GlobeTags key={`${phase} ${round}`} tags={tagsFor(game)} />
+      <GlobeTags key={`${phase} ${round}`} tags={tagsFor(game, findings)} />
       <div ref={aimRef} className={styles.aim} data-shown={isUsingKeys} aria-hidden="true" />
-      <div ref={panelRef} className={styles.panel} tabIndex={-1} aria-live="polite" data-no-drag>
+      <div ref={panelRef} className={styles.panel} tabIndex={-1} aria-live="polite" data-no-drag data-keep-clear>
         {phase !== 'end' && <Steps game={game} />}
         {phase === 'ask' && <Question city={game.cities[round]!} hasPin={game.pin !== null} onLockIn={game.lockIn} />}
-        {phase === 'reveal' && <Answer result={results[round]!} isLast={round === WEIGHTS.length - 1} onNext={game.next} />}
+        {phase === 'reveal' && <Answer result={results[round]!} findings={findings[round]} isLast={round === WEIGHTS.length - 1} onNext={game.next} />}
         {phase === 'end' && <Score game={game} />}
       </div>
-      <div className={styles.zoom} data-no-drag>
+      <div className={styles.zoom} data-no-drag data-keep-clear>
         <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.5)}>
           +
         </button>
@@ -82,21 +86,17 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
   );
 }
 
-function tagsFor({ phase, round, results }: Game): Tag[] {
+function tagsFor({ phase, round, results }: Game, findings: readonly Findings[]): Tag[] {
   if (phase === 'ask') return [];
   if (phase === 'end') {
     return results.map(({ city }, i) => ({ label: city.name, kind: 'answer', place: city, delay: 1 + i * 0.35 }));
   }
-  const { city, guess } = results[round]!;
-  return [
-    { label: 'You', kind: 'guess', place: guess, delay: 0 },
-    { label: city.name, kind: 'answer', place: city, delay: 1.5 },
-  ];
+  return revealTags(results[round]!, findings[round] ?? null);
 }
 
 function Steps({ game: { results, round } }: { game: Game }) {
   return (
-    <ol className={styles.steps} aria-label="Progress">
+    <ol className={styles.steps} aria-label="Progress" data-keep-clear>
       {WEIGHTS.map((weight, i) => {
         const result = results[i];
         return (
@@ -124,10 +124,15 @@ function Question({ city, hasPin, onLockIn }: { city: City; hasPin: boolean; onL
   );
 }
 
-const wikipediaUrl = ({ name, article = name }: City) =>
-  `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replaceAll(' ', '_'))}`;
+interface AnswerProps {
+  result: Result;
+  /** Missing until the map has loaded. */
+  findings: Findings | undefined;
+  isLast: boolean;
+  onNext(): void;
+}
 
-function Answer({ result, isLast, onNext }: { result: Result; isLast: boolean; onNext(): void }) {
+function Answer({ result, findings, isLast, onNext }: AnswerProps) {
   const { city, miles, points, weight } = result;
   return (
     <>
@@ -147,12 +152,17 @@ function Answer({ result, isLast, onNext }: { result: Result; isLast: boolean; o
         )}{' '}
         {points * weight === 1 ? 'point' : 'points'}
       </p>
-      <p className={styles.fact}>
-        {city.fact}{' '}
-        <a href={wikipediaUrl(city)} target="_blank" rel="noopener noreferrer" aria-label={`Read more about ${city.name}`}>
-          Read more
-        </a>
-      </p>
+      {findings && (
+        <p className={styles.guessed}>
+          {findings.isRightCountry ? (
+            'Right country.'
+          ) : (
+            <>
+              You guessed <b>{inSentence(findings.guessed)}</b>.
+            </>
+          )}
+        </p>
+      )}
       <p className={styles.actions}>
         <button type="button" className={button.button} onClick={onNext}>
           {isLast ? 'See your score' : 'Next city'}

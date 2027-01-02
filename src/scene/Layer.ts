@@ -1,4 +1,4 @@
-import { Matrix4, Vector2, Vector4, type BufferAttribute } from 'three';
+import { Matrix4, Vector2, type BufferAttribute } from 'three';
 
 /** The shapes the particle shader can draw. Sea and canyon are formulas, everything else is a built model. */
 export const Form = { sea: 0, canyon: 1, model: 2 } as const;
@@ -22,7 +22,6 @@ export class Layer {
   occlude = 0;
   reveal = 1;
   borders = 1;
-  readonly pulse = new Vector4(0, 1, 0, -1);
 
   a: ModelAttributes | null = null;
   b: ModelAttributes | null = null;

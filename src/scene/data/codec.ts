@@ -2,7 +2,8 @@
  * Compact binary formats for the baked data files.
  *
  * Runs:  [value byte][varint length] repeated. For masks and map cells, which are mostly long stretches of one value.
- * Lines: [varint point count] then zigzag varint steps between points. For coastlines and borders, in 0.01 degrees.
+ * Lines: [varint point count] then zigzag varint steps between points. For coastlines and borders, in 0.01 degrees
+ * unless said otherwise.
  */
 export type Line = [longitude: number, latitude: number][];
 
@@ -79,15 +80,15 @@ export function decodeRuns(bytes: Uint8Array, length: number): Uint8Array {
   return values;
 }
 
-export function encodeLines(lines: Line[]): Uint8Array {
+export function encodeLines(lines: Line[], unitsPerDegree = UNITS_PER_DEGREE): Uint8Array {
   const writer = new ByteWriter();
   let x = 0;
   let y = 0;
   for (const line of lines) {
     writer.varint(line.length);
     for (const [longitude, latitude] of line) {
-      const nextX = Math.round(longitude * UNITS_PER_DEGREE);
-      const nextY = Math.round(latitude * UNITS_PER_DEGREE);
+      const nextX = Math.round(longitude * unitsPerDegree);
+      const nextY = Math.round(latitude * unitsPerDegree);
       writer.signed(nextX - x);
       writer.signed(nextY - y);
       x = nextX;
@@ -97,7 +98,7 @@ export function encodeLines(lines: Line[]): Uint8Array {
   return Uint8Array.from(writer.bytes);
 }
 
-export function decodeLines(bytes: Uint8Array): Line[] {
+export function decodeLines(bytes: Uint8Array, unitsPerDegree = UNITS_PER_DEGREE): Line[] {
   const reader = new ByteReader(bytes);
   const lines: Line[] = [];
   let x = 0;
@@ -107,7 +108,7 @@ export function decodeLines(bytes: Uint8Array): Line[] {
       Array.from({ length: reader.varint() }, () => {
         x += reader.signed();
         y += reader.signed();
-        return [x / UNITS_PER_DEGREE, y / UNITS_PER_DEGREE];
+        return [x / unitsPerDegree, y / unitsPerDegree];
       }),
     );
   }

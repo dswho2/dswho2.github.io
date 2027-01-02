@@ -39,7 +39,7 @@ export class GalaxyStage implements Stage {
   private goal: number | null = null;
   private tilt: number;
   private roll: number;
-  private viewport: Viewport = { width: 1, height: 1, orientation: 'landscape' };
+  private viewport: Viewport = { width: 1, height: 1, orientation: 'landscape', pixelRatio: 1 };
   private readonly highlighted = new Vector3();
 
   constructor(starCount: number) {

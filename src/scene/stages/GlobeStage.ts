@@ -1,8 +1,7 @@
-import { Matrix4, Ray, Sphere, Vector3, type PerspectiveCamera, type Vector4 } from 'three';
+import { Group, Matrix4, Ray, Sphere, Vector3, type Object3D, type PerspectiveCamera, type Vector4 } from 'three';
 import type { Profile } from '../../content/types';
 import { clamp, damping, lerp, smootherstep, toRadians, wrapAngle } from '../../lib/math';
 import { color } from '../color';
-import { GlobeMarks } from '../GlobeMarks';
 import { Form, Layer } from '../Layer';
 import { GLOBE_RADIUS, toPlace, toSphere, type Place } from '../models/earth';
 import { turnHandle } from '../turnHandle';
@@ -11,15 +10,40 @@ import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type St
 
 const TILT = 0.5;
 const SIDE = -2.05;
+/** How close the globe comes by itself to show a guess next to the city. */
+const CLOSEST_REVEAL = 6;
 const DISTANCE = 8.2;
 const DENSITY = 0.62;
 const PORTRAIT_RETREAT = 1.6;
 const REVEAL_RATE = 2;
 const DRIFT_DELAY = 2.5; // seconds after the last touch
-const MAX_ZOOM = 3.2;
-const PULSE_TIME = 2.2; // seconds
+export const MAX_ZOOM = 10;
 /** From the camera to the globe during the game. On tall screens the final score needs more room. */
 const GAME_DISTANCE = { landscape: 6.9, portrait: 9.8, portraitFinale: 13.5 };
+
+/** What the game sees of the globe, once per frame. */
+export interface GlobeView {
+  frame: Frame;
+  camera: PerspectiveCamera;
+  transform: Matrix4;
+  center: Vector3;
+  /** 0 in the About section, 1 once the game has the globe. */
+  focus: number;
+  /** 1 for the whole globe, up to `MAX_ZOOM`. */
+  zoom: number;
+  /** On the ground nearest to the camera, in CSS pixels. */
+  pixelsPerRadian: number;
+  /** The size of an average point. */
+  pointSize: number;
+}
+
+/** Something that the game draws over the globe. */
+export interface GlobeOverlay {
+  readonly object: Object3D;
+  /** How much of the dotted globe it hides, from 0 to 1. */
+  readonly cover: number;
+  update(view: GlobeView): void;
+}
 
 /** About: the earth, with home lit up. During the game it takes the middle of the screen and can be zoomed. */
 export class GlobeStage implements Stage {
@@ -31,10 +55,13 @@ export class GlobeStage implements Stage {
   readonly home = { position: new Vector3(), facing: 0 };
   /** Where the globe is on the screen, in CSS pixels. */
   readonly screen = { x: 0, y: 0, radius: 0 };
-  readonly marks = new GlobeMarks();
-  readonly objects = [this.marks.points];
+  readonly objects = [new Group()] as const;
   /** 0 in the About section, 1 once the game has the globe. */
   focus = 0;
+  /** 1 for the whole globe, up to `MAX_ZOOM`. */
+  zoom = 1;
+  /** On the ground nearest to the camera, in CSS pixels. */
+  pixelsPerRadian = 1;
 
   private readonly center = new Vector3();
   private readonly turntable = new Turntable([-2, 1]);
@@ -46,11 +73,12 @@ export class GlobeStage implements Stage {
   private isPlaying = false;
   private isFinale = false;
   private entry = 0;
-  private zoom = 1;
   private wantedZoom = 1;
   private distance: number = GAME_DISTANCE.landscape;
   private goal: { x: number; y: number } | null = null;
-  private pulseStart = -Infinity;
+  /** The place to turn to. The goal follows from it, because the camera moves too. */
+  private target: Place | null = null;
+  private overlay: GlobeOverlay | null = null;
 
   constructor({ coordinates }: Profile) {
     this.homeOnGlobe = new Vector3(...toSphere(coordinates, GLOBE_RADIUS + 0.07));
@@ -70,19 +98,29 @@ export class GlobeStage implements Stage {
     return () => this.tapListeners.delete(listener);
   }
 
+  /** Shows something on the globe until the returned function is called. */
+  attach(overlay: GlobeOverlay): () => void {
+    this.overlay = overlay;
+    this.objects[0].add(overlay.object);
+    return () => {
+      this.objects[0].remove(overlay.object);
+      if (this.overlay === overlay) this.overlay = null;
+    };
+  }
+
   setPlaying(isPlaying: boolean): void {
     this.isPlaying = isPlaying;
-    this.goal = null;
+    this.goal = this.target = null;
     this.isFinale = false;
     this.wantedZoom = 1;
-    if (isPlaying) return;
-    this.pulseStart = -Infinity;
-    this.turntable.idle = DRIFT_DELAY;
+    if (!isPlaying) this.turntable.idle = DRIFT_DELAY;
   }
 
   /** The end of the game: the globe stands upright and turns by itself. */
   setFinale(isFinale: boolean): void {
+    if (this.isFinale === isFinale) return;
     this.isFinale = isFinale;
+    this.target = null;
     this.goal = isFinale ? { x: this.turntable.targetX, y: -0.2 } : null;
   }
 
@@ -94,13 +132,9 @@ export class GlobeStage implements Stage {
     this.wantedZoom = clamp(zoom, 1, MAX_ZOOM);
   }
 
-  /** Turns the globe until a place faces the viewer. */
-  face({ latitude, longitude }: Place): void {
-    const x = this.homeLongitude - toRadians(longitude) - this.homeOffset;
-    this.goal = {
-      x: this.turntable.targetX + wrapAngle(x - this.turntable.targetX),
-      y: clamp(toRadians(latitude) - TILT, -2, 1),
-    };
+  /** Turns the globe until a place is the one nearest to the viewer. */
+  face(place: Place): void {
+    this.target = place;
   }
 
   /** Turns and zooms until both places are in view. */
@@ -110,19 +144,14 @@ export class GlobeStage implements Stage {
     const middle = from.clone().add(to);
     // Opposite sides of the earth have no middle. Then the second one is shown.
     this.face(toPlace(middle.length() < 0.3 ? to : middle));
-    this.zoomTo(Math.min(2.1, 0.62 / Math.max(0.05, from.angleTo(to))));
+    this.zoomTo(Math.min(CLOSEST_REVEAL, 0.6 / Math.max(0.02, from.angleTo(to))));
   }
 
   /** Turns it by steps, for the arrow keys. */
   nudge(dx: number, dy: number): void {
+    this.target = null;
     const from = this.goal ?? { x: this.turntable.targetX, y: this.turntable.targetY };
     this.goal = { x: from.x + dx / this.zoom, y: clamp(from.y + dy / this.zoom, -2, 1) };
-  }
-
-  /** Sends a ring of light over the land, starting from a place. */
-  pulse(place: Place, delay: number): void {
-    this.layer.pulse.set(...toSphere(place, 1), -1);
-    this.pulseStart = this.frame && !this.frame.still ? this.frame.time + delay : -Infinity;
   }
 
   /** The place on the globe under a point on the screen, or null beside the globe. */
@@ -151,7 +180,6 @@ export class GlobeStage implements Stage {
     const { dt, still, viewport } = frame;
     const { layer } = this;
     this.frame = frame;
-    this.turn(frame);
     if (layer.a) layer.reveal = still ? 1 : Math.min(1, layer.reveal + dt * REVEAL_RATE);
 
     const isPortrait = viewport.orientation === 'portrait';
@@ -170,12 +198,11 @@ export class GlobeStage implements Stage {
     this.center.set(lerp(isPortrait ? 0 : SIDE, gameX, focus), lerp(isPortrait ? 1.15 : 0, gameY, focus), 0);
     this.shot.position.z = lerp(DISTANCE, near, focus);
     this.shot.portraitRetreat = PORTRAIT_RETREAT * (1 - focus);
-    this.density = lerp(DENSITY, 0.8, focus);
+    this.turn(frame);
+    this.density = lerp(DENSITY, 0.8, focus) * (1 - (this.overlay?.cover ?? 0));
 
     layer.pointScale = lerp(1, this.zoom ** -0.75, focus);
     layer.borders = clamp(1 - focus * 1.6);
-    const pulseAge = frame.time - this.pulseStart;
-    layer.pulse.w = pulseAge >= 0 && pulseAge < PULSE_TIME ? pulseAge * 0.95 : -1;
 
     const spin = -this.homeLongitude + this.homeOffset + this.turntable.x;
     layer.transform.makeRotationX(TILT + this.turntable.y);
@@ -183,16 +210,19 @@ export class GlobeStage implements Stage {
     this.home.position.copy(this.homeOnGlobe).applyMatrix4(layer.transform);
   }
 
-  afterFilming({ time, still, viewport }: Frame, camera: PerspectiveCamera, pointSize: number): void {
+  afterFilming(frame: Frame, camera: PerspectiveCamera, pointSize: number): void {
     this.camera = camera;
-    this.marks.update(this.layer.transform, { time, still }, pointSize * this.layer.pointScale, this.focus);
-    this.marks.points.visible = this.focus > 0.01;
-    const middle = TOWARD.copy(this.center).project(camera);
-    this.screen.x = (middle.x * 0.5 + 0.5) * viewport.width;
-    this.screen.y = (0.5 - middle.y * 0.5) * viewport.height;
-    const distance = camera.position.distanceTo(this.center);
-    const edge = GLOBE_RADIUS / Math.sqrt(distance * distance - GLOBE_RADIUS * GLOBE_RADIUS);
-    this.screen.radius = (edge * viewport.height) / 2 / Math.tan(toRadians(camera.fov / 2));
+    const { viewport } = frame;
+    const { screen, center, focus, zoom } = this;
+    const middle = TOWARD.copy(center).project(camera);
+    screen.x = (middle.x * 0.5 + 0.5) * viewport.width;
+    screen.y = (0.5 - middle.y * 0.5) * viewport.height;
+    const distance = camera.position.distanceTo(center);
+    const focalLength = viewport.height / 2 / Math.tan(toRadians(camera.fov / 2));
+    screen.radius = (GLOBE_RADIUS / Math.sqrt(distance * distance - GLOBE_RADIUS * GLOBE_RADIUS)) * focalLength;
+    this.pixelsPerRadian = (GLOBE_RADIUS / (distance - GLOBE_RADIUS)) * focalLength;
+    const { transform } = this.layer;
+    this.overlay?.update({ frame, camera, transform, center, focus, zoom, pointSize, pixelsPerRadian: this.pixelsPerRadian });
   }
 
   getHighlight({ time }: Frame, camera: PerspectiveCamera, out: Vector4): void {
@@ -206,11 +236,16 @@ export class GlobeStage implements Stage {
   getHandle(point: Point): Handle | null {
     const { x, y, radius } = this.screen;
     if (Math.hypot(point.x - x, point.y - y) > radius) return null;
-    const ball = turnHandle(this.turntable, (from, to) => ({ dx: (to.x - from.x) / radius, dy: (to.y - from.y) / radius }));
+    const ball = turnHandle(this.turntable, (from, to) => {
+      // In the game the ground stays under the pointer, however close it is. Towards the poles a turn moves it less.
+      const pixels = lerp(radius, this.pixelsPerRadian, this.focus);
+      const reach = lerp(1, Math.max(0.2, Math.cos(TILT + this.turntable.y)), this.focus);
+      return { dx: (to.x - from.x) / pixels / reach, dy: (to.y - from.y) / pixels };
+    });
     return {
       ...ball,
       drag: (...movement) => {
-        this.goal = null;
+        this.goal = this.target = null;
         ball.drag(...movement);
       },
       release: (outcome, at) => {
@@ -220,10 +255,6 @@ export class GlobeStage implements Stage {
     };
   }
 
-  dispose(): void {
-    this.marks.dispose();
-  }
-
   /** Home starts a little off the middle, towards the text. */
   private get homeOffset(): number {
     return this.frame?.viewport.orientation === 'portrait' ? -0.3 : 0.1;
@@ -231,6 +262,7 @@ export class GlobeStage implements Stage {
 
   private turn({ dt, time, still }: Frame): void {
     const { turntable } = this;
+    if (this.target) this.goal = this.goalFor(this.target);
     if (still) {
       if (this.goal) {
         turntable.targetX = this.goal.x;
@@ -256,6 +288,22 @@ export class GlobeStage implements Stage {
     } else if (turntable.idle > DRIFT_DELAY) {
       turntable.targetX += dt * 0.05 * Math.min(1, (turntable.idle - DRIFT_DELAY) / 2);
     }
+  }
+
+  /** How to turn the globe so that a place is straight below the camera, which is not straight above the middle. */
+  private goalFor(place: Place): { x: number; y: number } {
+    const [x, y, z] = toSphere(place, 1);
+    const toCamera = TOWARD.copy(this.shot.position).sub(this.center).normalize();
+    const reach = Math.hypot(x, z);
+    // First around the axis, until the place is as far to the side as the camera. Then tilted to its height.
+    const side = Math.asin(clamp(toCamera.x / Math.max(reach, 1e-6), -1, 1));
+    const spin = side - toRadians(place.longitude);
+    const tilt = Math.atan2(y, reach * Math.cos(side)) - Math.atan2(toCamera.y, toCamera.z);
+    const turn = spin + this.homeLongitude - this.homeOffset;
+    return {
+      x: this.turntable.targetX + wrapAngle(turn - this.turntable.targetX),
+      y: clamp(tilt - TILT, -2, 1),
+    };
   }
 
   private facing(position: Vector3): number {

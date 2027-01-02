@@ -5,7 +5,8 @@
   font-size: 16px;
   font-weight: 650;
   white-space: nowrap;
-  text-shadow: 0 0 6px #03101c, 0 0 6px #03101c, 0 0 12px #03101c, 0 0 12px #03101c;
+  /* Dark enough to read over snow and sand. */
+  text-shadow: 0 0 2px #03101c, 0 0 3px #03101c, 0 0 4px #03101c, 0 0 6px #03101c, 0 0 9px #03101c, 0 0 14px #03101c;
   opacity: 0;
 }
 
@@ -21,6 +22,19 @@
 .answer {
   color: #fff6cf;
   font-size: 18px;
+}
+
+.country {
+  color: #d8f4fb;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.tag small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 @keyframes appear {
