@@ -13,7 +13,7 @@ export const layoutScale = ({ width, height }: { width: number; height: number }
 export const CANYON_DISTANCE = { landscape: 8.2, portrait: 9.8 } as const;
 
 /** The work section holds still for this much of a screen at each end, while it arrives and leaves. */
-export const CANYON_REST = 0.12;
+export const CANYON_REST = 0.05;
 
 /** Height of a world unit at a distance, as a share of the screen height. */
 export const screensPerUnit = (distance: number, orientation: Orientation): number =>

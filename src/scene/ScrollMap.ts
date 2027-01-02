@@ -19,10 +19,8 @@ export interface ScrollPosition {
   progress: number;
 }
 
-/** Sections less than this much taller than the screen have a midpoint instead of a hold. */
-const MIN_HOLD = 0.6;
 /** A little slack at both ends of a transition, so each section settles before the next one starts to move. */
-const SLACK = 0.1;
+const SLACK = 0.05;
 
 export class ScrollMap {
   readonly sections: readonly SectionBox[];
@@ -34,9 +32,7 @@ export class ScrollMap {
     this.holds = sections.map(({ top, height }, i) => {
       if (i === 0) return { start: 0, end: 0 };
       if (i === sections.length - 1) return { start: lastScroll, end: lastScroll };
-      const extra = Math.max(0, height - screenHeight);
-      if (extra > screenHeight * MIN_HOLD) return { start: top, end: top + extra };
-      return { start: top + extra / 2, end: top + extra / 2 };
+      return { start: top, end: top + Math.max(0, height - screenHeight) };
     });
   }
 

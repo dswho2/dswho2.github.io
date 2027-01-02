@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from 'react';
-import { canyonSectionScreens, layoutScale } from '../lib/framing';
+import { CANYON_REST, canyonSectionScreens, layoutScale } from '../lib/framing';
 import { clamp } from '../lib/math';
+import { segment, type Spot } from '../lib/segment';
 import { formatDates, type Timeline } from '../lib/timeline';
 import { useObservable, useScene, useSceneFrame } from '../scene/SceneContext';
 import { boxAt, useBoxes } from './useBoxes';
@@ -13,6 +14,13 @@ const LABEL_TOP = 90;
 const LABEL_BOTTOM = 24;
 const LANE_WIDTH = 14;
 const LANE_LABEL_STEP = 26;
+
+/** Lays a `.stroke` from one spot to another, with its middle on the line between them. */
+function drawStroke({ style }: HTMLElement, from: Spot, to: Spot): void {
+  const { length, lean } = segment(from, to);
+  style.height = `${length}px`;
+  style.transform = `translate(${from.x}px, ${from.y}px) rotate(${lean}rad)`;
+}
 
 /** Work as layers of rock, newest on top. Everything along the axis is to scale. */
 export function Experience({ timeline }: { timeline: Timeline }) {
@@ -42,11 +50,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
       return { x, y: y - pinTop };
     };
 
-    const axisTop = place(top);
-    const axisBottom = place(bottom);
-    const length = Math.hypot(axisBottom.x - axisTop.x, axisBottom.y - axisTop.y);
-    const lean = Math.atan2(axisTop.x - axisBottom.x, axisBottom.y - axisTop.y);
-    axisRef.current!.style.transform = `translate(${axisTop.x}px, ${axisTop.y}px) rotate(${lean}rad) scaleY(${length})`;
+    drawStroke(axisRef.current!, place(top), place(bottom));
 
     years.forEach((year, i) => {
       const { x, y } = place(year);
@@ -64,7 +68,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
       button.style.height = `${height}px`;
       button.style.opacity = to.y < HEADER_HEIGHT * scale || from.y > floor ? '0' : '';
       const [bar, label] = button.children as unknown as [HTMLElement, HTMLElement];
-      bar.style.transform = `rotate(${Math.atan2(from.x - to.x, to.y - from.y)}rad)`;
+      drawStroke(bar, { x: 0, y: 0 }, { x: to.x - from.x, y: height });
       // The name stays on screen for as long as any of its bar does.
       const highest = Math.min(height - 14, LABEL_TOP * scale - from.y);
       const lowest = Math.max(14, Math.min(viewport.height - LABEL_BOTTOM * scale, floor - 10) - from.y);
@@ -73,6 +77,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
   });
 
   const sectionStyle = {
+    '--rest': CANYON_REST,
     '--screens-landscape': canyonSectionScreens(travel, 'landscape').toFixed(4),
     '--screens-portrait': canyonSectionScreens(travel, 'portrait').toFixed(4),
   } as CSSProperties;
@@ -83,7 +88,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
       <h2 className={styles.heading}>Work</h2>
       <div ref={pinRef} className={styles.pin}>
         <div className="scene-only">
-          <div ref={axisRef} className={styles.axis} />
+          <div ref={axisRef} className={`${styles.stroke} ${styles.axis}`} />
           {years.map((year, i) => (
             <span key={year} ref={(node) => void (yearRefs.current[i] = node)} className={styles.year} aria-hidden="true">
               {year}
@@ -99,7 +104,7 @@ export function Experience({ timeline }: { timeline: Timeline }) {
               aria-label={`${job.company}, ${formatDates(job)}`}
               onClick={() => scene?.scrollToJob(i)}
             >
-              <span className={styles.bar} />
+              <span className={`${styles.stroke} ${styles.bar}`} />
               <span className={styles.label}>{job.company}</span>
             </button>
           ))}

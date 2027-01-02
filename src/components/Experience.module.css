@@ -60,7 +60,7 @@
 }
 
 :global(.scene) .anchor {
-  top: 12lvh;
+  top: calc(var(--rest) * 100lvh);
 }
 
 :global(.scene) .pin {
@@ -97,15 +97,19 @@
   visibility: hidden;
 }
 
-.axis {
+/* Hangs from the middle of its top edge, so the line and the bars on it stay centered at any width and lean. */
+.stroke {
   position: absolute;
   top: 0;
   left: 0;
+  translate: -50%;
+  transform-origin: 50% 0;
+}
+
+.axis {
   width: 1px;
-  height: 1px;
   background: var(--soft);
   opacity: calc(var(--presence) * 0.55);
-  transform-origin: 0 0;
 }
 
 .year {
@@ -134,7 +138,6 @@
   top: 0;
   left: 0;
   min-width: 8.125rem;
-  margin-left: -3px;
   padding: 0;
   border: 0;
   background: none;
@@ -145,12 +148,8 @@
 }
 
 .bar {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 0.375rem;
-  height: 100%;
-  border-radius: 3px;
+  border-radius: 1rem;
   background: var(--soft);
   transition: background 0.3s;
 }
@@ -160,7 +159,7 @@
 
   position: absolute;
   top: -1.375rem;
-  left: 1.25rem;
+  left: 1.0625rem;
   line-height: 2.75rem;
   color: var(--soft);
   text-shadow: 0 0 5px var(--shade), 0 0 5px var(--shade), 0 0 10px var(--shade), 0 0 16px var(--shade);
@@ -198,6 +197,15 @@
 }
 
 @media (orientation: portrait) {
+  /* Closer to the line, which is near the edge of the screen. */
+  .year {
+    margin-left: -3.25rem;
+  }
+
+  .year::before {
+    width: 0.5rem;
+  }
+
   .entry h3 {
     font-size: 2.625rem;
   }

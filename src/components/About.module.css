@@ -5,7 +5,12 @@
 }
 
 :global(.scene) .about {
-  min-height: 210lvh;
+  min-height: 155lvh;
+}
+
+/* Links lead to where all of the text is lit. */
+:global(.scene) .about > :first-child {
+  top: 52lvh;
 }
 
 :global(.scene) .content {

@@ -19,7 +19,7 @@ export function About({ profile, textRef }: AboutProps) {
   const words = profile.about.split(' ');
 
   useSceneFrame((scene, { still, viewport }) => {
-    const progress = still ? Infinity : scene.holdProgress('globe', 0.15) * 1.15;
+    const progress = still ? Infinity : scene.holdProgress('globe', 0.15) * 0.92;
     [...textRef.current!.children].forEach((word, i) => {
       const opacity = clamp((progress - i / words.length) * 9 + UNREAD, UNREAD);
       (word as HTMLElement).style.opacity = opacity.toFixed(2);
