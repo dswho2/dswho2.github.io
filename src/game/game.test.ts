@@ -9,7 +9,9 @@ const names = (day: number) => citiesOf(day).map(({ name }) => name);
 
 describe('the cities', () => {
   it('are listed once, in places that exist', () => {
-    expect(new Set(all.map(({ name, country }) => `${name}, ${country}`)).size).toBe(all.length);
+    expect(new Set(all.map(({ name, region, country }) => `${name}, ${region}, ${country}`)).size).toBe(all.length);
+    const unclear = all.filter(({ name, region, country }) => !region.trim() || region === name || region === country);
+    expect(unclear.map(({ name }) => name)).toEqual(['New York']);
     const misplaced = all.filter(({ latitude, longitude }) => Math.abs(latitude) >= 90 || Math.abs(longitude) > 180);
     expect(misplaced).toEqual([]);
   });

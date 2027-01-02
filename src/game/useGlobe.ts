@@ -75,7 +75,7 @@ export function useGlobeMarks(
     const { globe } = scene.stages;
     if (phase === 'reveal') {
       const { guess, city } = results[round]!;
-      globe.frameBoth(guess, city);
+      globe.faceWith(city, guess);
     } else {
       globe.zoomTo(1);
     }

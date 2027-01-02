@@ -9,7 +9,7 @@ import styles from './FiveCities.module.css';
 import { inSentence } from './globe/Atlas';
 import { GlobeTags, type Tag } from './GlobeTags';
 import { investigate, revealTags, type Findings } from './reveal';
-import { FULL_SCORE, ROUNDS, shareText, totalOf, WORTH, type Result } from './score';
+import { FULL_SCORE, ROUNDS, shareText, totalOf, WEIGHTS, type Result } from './score';
 import { useGame, type Game } from './useGame';
 import { useGlobeControls, useGlobeMap, useGlobeMarks } from './useGlobe';
 
@@ -97,11 +97,11 @@ function tagsFor({ phase, round, results }: Game, findings: readonly Findings[])
 function Steps({ game: { results, round } }: { game: Game }) {
   return (
     <ol className={styles.steps} aria-label="Progress" data-keep-clear>
-      {WORTH.map((worth, i) => {
+      {WEIGHTS.map((weight, i) => {
         const result = results[i];
         return (
           <li key={i} data-state={result ? 'done' : i === round ? 'now' : undefined}>
-            {result ? <b>{result.points}</b> : `/${worth}`}
+            {result ? <b>{result.points}</b> : `×${weight}`}
           </li>
         );
       })}
@@ -114,7 +114,9 @@ function Question({ city, hasPin, onLockIn }: { city: City; hasPin: boolean; onL
     <>
       <p className={styles.label}>Find</p>
       <h2>{city.name}</h2>
-      <p className={styles.country}>{city.country}</p>
+      <p className={styles.country}>
+        {city.region}, {city.country}
+      </p>
       <p className={styles.actions}>
         <button type="button" className={button.button} disabled={!hasPin} onClick={onLockIn}>
           {hasPin ? 'Lock it in' : 'Tap the globe to guess'}
@@ -133,17 +135,18 @@ interface AnswerProps {
 }
 
 function Answer({ result, findings, isLast, onNext }: AnswerProps) {
-  const { city, miles, points, worth } = result;
+  const { city, miles, accuracy, weight, points } = result;
   return (
     <>
       <p className={styles.label}>
-        {city.name}, {city.country}
+        {city.name}, {city.region}, {city.country}
       </p>
       <h2>
         <CountUp to={miles} duration={1500} suffix=" mi" /> away
       </h2>
       <p className={styles.points}>
-        <b>{points}</b> of {worth} points
+        {weight !== 1 && `${accuracy} × ${weight} = `}
+        <b>{points}</b> {points === 1 ? 'point' : 'points'}
       </p>
       {findings && (
         <p className={styles.guessed}>
@@ -186,7 +189,7 @@ function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
       </p>
       <ol className={styles.rounds}>
         {results.map(({ city, miles, points }) => (
-          <li key={`${city.name}, ${city.country}`}>
+          <li key={`${city.name}, ${city.region}`}>
             {city.name}
             <span>{Math.round(miles).toLocaleString('en-US')} mi</span>
             <b>{points}</b>

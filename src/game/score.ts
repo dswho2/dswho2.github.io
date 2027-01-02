@@ -3,10 +3,10 @@ import type { Place } from '../scene/models/earth';
 import type { City } from './cities';
 
 const EARTH_RADIUS = 3958.8; // miles
-/** The most points for each city of the day. One easy, two medium and two hard ones, so equal levels are worth the same. */
-export const WORTH = [100, 200, 200, 250, 250] as const;
-export const ROUNDS = WORTH.length;
-export const FULL_SCORE = WORTH.reduce((total: number, worth) => total + worth, 0);
+/** What the score of each city of the day is multiplied by. One easy, two medium and two hard ones, so equal levels count the same. */
+export const WEIGHTS = [1, 2, 2, 2.5, 2.5] as const;
+export const ROUNDS = WEIGHTS.length;
+export const FULL_SCORE = WEIGHTS.reduce((total: number, weight) => total + weight * 100, 0);
 
 export interface Result {
   city: City;
@@ -14,9 +14,9 @@ export interface Result {
   miles: number;
   /** How close it was, from 0 to 100. */
   accuracy: number;
+  weight: number;
+  /** With the weight. */
   points: number;
-  /** The most points it could have been. */
-  worth: number;
 }
 
 /** Along the surface of the globe. */
@@ -37,8 +37,8 @@ export const judge = (cities: readonly City[], guesses: readonly Place[]): Resul
     const city = cities[i]!;
     const miles = milesBetween(guess, city);
     const accuracy = accuracyOf(miles);
-    const worth = WORTH[i]!;
-    return { city, guess, miles, accuracy, points: Math.round((accuracy * worth) / 100), worth };
+    const weight = WEIGHTS[i]!;
+    return { city, guess, miles, accuracy, weight, points: Math.round(accuracy * weight) };
   });
 
 export const totalOf = (results: readonly Result[]): number =>

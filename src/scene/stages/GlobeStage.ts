@@ -137,14 +137,11 @@ export class GlobeStage implements Stage {
     this.target = place;
   }
 
-  /** Turns and zooms until both places are in view. */
-  frameBoth(a: Place, b: Place): void {
-    const from = new Vector3(...toSphere(a, 1));
-    const to = new Vector3(...toSphere(b, 1));
-    const middle = from.clone().add(to);
-    // Opposite sides of the earth have no middle. Then the second one is shown.
-    this.face(toPlace(middle.length() < 0.3 ? to : middle));
-    this.zoomTo(Math.min(CLOSEST_REVEAL, 0.6 / Math.max(0.02, from.angleTo(to))));
+  /** Turns to a place, as close as it can while another one stays in view. */
+  faceWith(place: Place, other: Place): void {
+    const angle = new Vector3(...toSphere(place, 1)).angleTo(new Vector3(...toSphere(other, 1)));
+    this.face(place);
+    this.zoomTo(Math.min(CLOSEST_REVEAL, 0.45 / Math.max(0.02, angle)));
   }
 
   /** Turns it by steps, for the arrow keys. */
