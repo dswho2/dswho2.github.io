@@ -26,3 +26,9 @@ it('hides stars behind the text and the picker, except the selected one', () => 
   expect(labels[1]!.state).toBe('hidden');
   expect(labels[2]!.state).toBe('hidden');
 });
+
+it('hides the selected star too when the text on a tall screen covers it', () => {
+  const portrait = { ...surroundings, viewport: { ...surroundings.viewport, orientation: 'portrait' as const } };
+  expect(layOutStarLabels([star(0, 250, 300)], 0, portrait)[0]!.state).toBe('hidden');
+  expect(layOutStarLabels([star(0, 500, 300)], 0, portrait)[0]!.state).toBe('named');
+});

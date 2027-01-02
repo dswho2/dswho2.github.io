@@ -3,15 +3,15 @@
     {
       "title": "Card Rewards Optimizer",
       "kind": "Full-stack web app",
-      "summary": "Type “dinner with friends, $120” and it ranks your credit cards by dollars back, counting rotating categories, spending caps and what the points are worth. Vector search steps in only when keyword matching is unsure.",
-      "stack": "Next.js, TypeScript, Express, PostgreSQL, Pinecone, Three.js",
+      "summary": "Type “dinner with friends, $120” and it ranks your credit cards by dollars back, counting rotating categories, spending caps and point values. Vector search steps in when keywords are not enough.",
+      "stack": "Next.js, TypeScript, Express, PostgreSQL, Pinecone",
       "href": "https://github.com/dswho2/card-rewards-optimizer",
       "image": "card-rewards-optimizer-0c2c7c22.webp"
     },
     {
       "title": "Where’s My Money",
       "kind": "Personal finance app",
-      "summary": "Pulls transactions from real bank accounts every day and sorts them. Review a merchant once and it becomes a rule, even when the store number on the next charge is different. Each month is then charted by category, next to your budget.",
+      "summary": "Pulls transactions from real bank accounts every day and sorts them. Review a merchant once and it becomes a rule. Each month is then charted by category, next to your budget.",
       "stack": "React, TypeScript, Django, PostgreSQL, Teller API",
       "href": "https://github.com/dswho2/where-did-my-money-go",
       "image": "wheres-my-money.png",
@@ -20,7 +20,7 @@
     {
       "title": "SondeLink",
       "kind": "Live map",
-      "summary": "Follows more than 1,000 weather balloons around the world. Their positions arrive every hour without IDs, so it works out which balloon is which with a spatial index and the Hungarian algorithm, then predicts each path from its speed and the wind.",
+      "summary": "Follows more than 1,000 weather balloons. Their positions arrive hourly without IDs, so it works out which is which with the Hungarian algorithm, then predicts each path from speed and wind.",
       "stack": "React, TypeScript, Node.js, PostgreSQL, Leaflet",
       "href": "https://github.com/dswho2/sonde-link",
       "image": "sondelink.png"
@@ -28,8 +28,8 @@
     {
       "title": "RAG-Based Recipe Generator",
       "kind": "AI web app",
-      "summary": "Enter what is in your kitchen and it searches 50K+ recipes by meaning, not by exact words. A language model then writes five new recipes from the closest matches and lists what you would still need to buy.",
-      "stack": "Python, FastAPI, LangChain, Pinecone, AWS Lambda, DynamoDB, React",
+      "summary": "Enter what is in your kitchen and it searches 50K+ recipes by meaning, not exact words. A language model then writes five new ones from the closest matches and lists what you still need.",
+      "stack": "FastAPI, LangChain, Pinecone, AWS Lambda, DynamoDB",
       "href": "https://github.com/dswho2/rag-recipe-finder",
       "image": "recipe-generator.png",
       "imageFocus": "50% 30%"
@@ -37,7 +37,7 @@
     {
       "title": "Diabetic Retinopathy Model",
       "kind": "Machine learning, team of two",
-      "summary": "Grades diabetic eye disease from a retinal scan, using 35,000 images. Clustering and a CNN built from scratch did no better than chance. Retraining InceptionV3 and DenseNet121 did, most accurately on the severe stages.",
+      "summary": "Grades diabetic eye disease from retinal scans, using 35,000 images. Clustering and a CNN built from scratch did no better than chance, but retraining InceptionV3 and DenseNet121 did.",
       "stack": "Python, TensorFlow",
       "href": "https://github.com/dswho2/DR-model",
       "image": "retinopathy-model.jpg",
@@ -55,7 +55,7 @@
     {
       "title": "Sudoku with AI Hints",
       "kind": "Web game",
-      "summary": "Sudoku with notes, undo, accounts and best times. GPT-4 reads the board and gives a hint without giving away the solution. Hints are limited to my own account, because each one costs money.",
+      "summary": "Sudoku with notes, undo, accounts and best times. GPT-4 reads the board and hints at a move without giving away the solution. Hints only work on my account, because each one costs money.",
       "stack": "React, TypeScript, Flask, PostgreSQL, OpenAI API",
       "href": "https://github.com/dswho2/sudoku-webapp",
       "image": "sudoku.png",

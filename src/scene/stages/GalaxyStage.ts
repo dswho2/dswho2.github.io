@@ -196,7 +196,7 @@ export class GalaxyStage implements Stage {
     transform.multiply(SCRATCH_MATRIX.makeRotationX(this.tilt));
     transform.multiply(SCRATCH_MATRIX.makeRotationY(this.turntable.x));
     if (isPortrait) transform.multiply(SCRATCH_MATRIX.makeScale(0.74, 0.74, 0.74));
-    transform.setPosition(isPortrait ? 0 : SIDE, isPortrait ? 1.15 : 0.3, 0);
+    transform.setPosition(isPortrait ? 0 : SIDE, isPortrait ? 1.5 : 0.3, 0);
   }
 
   /** Glides to a stop with a star at the front. */

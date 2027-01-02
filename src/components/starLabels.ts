@@ -30,7 +30,7 @@ const LINE_HEIGHT = 25;
 
 /**
  * Decides what each star shows, so that names never run into each other or into the text on the page. The selected star
- * comes first and always keeps its name. The others are served from top to bottom.
+ * comes first, and keeps its name unless the text on a tall screen would cover it. The others are served from top to bottom.
  */
 export function layOutStarLabels(stars: Star[], selected: number, surroundings: Surroundings): StarLabel[] {
   const taken: { from: number; to: number; y: number }[] = [];
@@ -42,6 +42,8 @@ export function layOutStarLabels(stars: Star[], selected: number, surroundings: 
     const from = side === 'left' ? x - width : x;
     const to = from + width;
     if (isCovered({ x, y, from, to }, index === selected, surroundings)) return { index, x, y, side, state: 'hidden' };
+    // A name too long for either side would be cut off.
+    if (from < 0) return { index, x, y, side, state: 'dot' };
     const collides = taken.some((other) => from < other.to && to > other.from && Math.abs(y - other.y) < LINE_HEIGHT);
     if (!collides) taken.push({ from, to, y });
     return { index, x, y, side, state: collides ? 'dot' : 'named' };
@@ -61,5 +63,6 @@ function isCovered(
     to > details.left &&
     y > details.top - 18 &&
     y < details.top + details.height + 12;
-  return overDetails && !isSelected;
+  // On tall screens the text sits right below the galaxy and names the selected project itself.
+  return overDetails && (!isSelected || viewport.orientation === 'portrait');
 }
