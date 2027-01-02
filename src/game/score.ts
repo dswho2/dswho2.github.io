@@ -32,12 +32,16 @@ export function milesBetween(a: Place, b: Place): number {
 /** From 0 to 100. Full marks within 25 miles, then a smooth fall: about 79 at 350 miles, 50 at 1,000 and 12 at 3,000. */
 export const accuracyOf = (miles: number): number => Math.round(100 * Math.exp(-Math.max(0, miles - 25) / 1400));
 
-export const judge = (cities: readonly City[], guesses: readonly Place[]): Result[] =>
+export const judge = (
+  cities: readonly City[],
+  guesses: readonly Place[],
+  weights: readonly number[] = WEIGHTS,
+): Result[] =>
   guesses.map((guess, i) => {
     const city = cities[i]!;
     const miles = milesBetween(guess, city);
     const accuracy = accuracyOf(miles);
-    const weight = WEIGHTS[i]!;
+    const weight = weights[i]!;
     return { city, guess, miles, accuracy, weight, points: Math.round(accuracy * weight) };
   });
 

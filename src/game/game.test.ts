@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CITIES, countryNameOf, type City } from './cities';
 import { citiesOf, dayNumber, untilTomorrow } from './daily';
+import { dailyCitiesAhead, pickCity } from './freePlay';
 import { addGuess, parseProgress, startDay, type Progress } from './progress';
 import { accuracyOf, FULL_SCORE, judge, milesBetween, shareText, totalOf } from './score';
 
@@ -58,6 +59,24 @@ describe('the daily five', () => {
 
   it('work on any date, even before the first game', () => {
     expect(names(-500)).toHaveLength(5);
+  });
+});
+
+describe('free play', () => {
+  it('keeps the next daily cities to itself', () => {
+    const kept = new Set(dailyCitiesAhead(3));
+    for (const day of [3, 4, 30, 63]) for (const city of citiesOf(day)) expect(kept.has(city)).toBe(true);
+    for (let i = 0; i < 300; i++) expect(kept.has(pickCity(kept))).toBe(false);
+  });
+
+  it('mixes the levels like a day does', () => {
+    const tierAt = (random: number) =>
+      Object.entries(CITIES).find(([, cities]) => cities.includes(pickCity(new Set(), () => random)))![0];
+    expect([0.1, 0.3, 0.5, 0.7, 0.9].map(tierAt)).toEqual(['easy', 'medium', 'medium', 'hard', 'hard']);
+  });
+
+  it('goes on when every city has been seen', () => {
+    expect(pickCity(new Set(all))).toBeDefined();
   });
 });
 

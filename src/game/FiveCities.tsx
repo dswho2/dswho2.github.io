@@ -10,7 +10,8 @@ import { inSentence } from './globe/Atlas';
 import { GlobeTags, type Tag } from './GlobeTags';
 import { investigate, revealTags, type Findings } from './reveal';
 import { FULL_SCORE, ROUNDS, shareText, totalOf, WEIGHTS, type Result } from './score';
-import { useGame, type Game } from './useGame';
+import { useFreePlay, type FreePlay } from './useFreePlay';
+import { useGame, type Game, type Play } from './useGame';
 import { useGlobeControls, useGlobeMap, useGlobeMarks } from './useGlobe';
 
 interface FiveCitiesProps {
@@ -18,10 +19,12 @@ interface FiveCitiesProps {
   onClose(): void;
 }
 
-/** Find five cities on the globe. The same five for everyone, and a new set each day. */
+/** Find five cities on the globe. The same five for everyone, and a new set each day. After that, any others. */
 export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
   const game = useGame();
-  const { phase, round, results } = game;
+  const free = useFreePlay(game.day);
+  const play: Play = free.isOn ? free : game;
+  const { phase, round, results } = play;
   const [isUsingKeys, setIsUsingKeys] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const aimRef = useRef<HTMLDivElement>(null);
@@ -37,14 +40,14 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
   }, [scene]);
 
   // Each step has its own button, so the focus returns to the panel, from where Enter works too.
-  useEffect(() => panelRef.current!.focus({ preventScroll: true }), [phase, round]);
+  useEffect(() => panelRef.current!.focus({ preventScroll: true }), [phase, round, free.isOn]);
 
   const { map, atlas } = useGlobeMap(scene);
   const findings = useMemo(() => (atlas ? results.map((result) => investigate(atlas, result)) : []), [atlas, results]);
-  useGlobeMarks(scene, map, game, findings);
+  useGlobeMarks(scene, map, play, findings);
   useGlobeControls(scene, {
-    onPlace: game.movePin,
-    onConfirm: phase === 'ask' ? game.lockIn : phase === 'reveal' ? game.next : () => undefined,
+    onPlace: play.movePin,
+    onConfirm: phase === 'ask' ? play.lockIn : phase === 'reveal' ? play.next : () => undefined,
     onClose,
     onKeys: setIsUsingKeys,
   });
@@ -61,18 +64,32 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
   return (
     <div className={styles.game} data-phase={phase} role="region" aria-label="Five Cities game">
       <div className={styles.bar} data-no-drag data-keep-clear>
-        <b>Five Cities</b>
-        <button type="button" onClick={onClose}>
-          Back to site
-        </button>
+        <b>{free.isOn ? 'Free play' : 'Five Cities'}</b>
+        <span>
+          {free.isOn && (
+            <button type="button" onClick={free.stop}>
+              Today’s score
+            </button>
+          )}
+          <button type="button" onClick={onClose}>
+            Back to site
+          </button>
+        </span>
       </div>
-      <GlobeTags key={`${phase} ${round}`} tags={tagsFor(game, findings)} />
+      <GlobeTags key={`${phase} ${round}`} tags={tagsFor(play, findings)} />
       <div ref={aimRef} className={styles.aim} data-shown={isUsingKeys} aria-hidden="true" />
       <div ref={panelRef} className={styles.panel} tabIndex={-1} aria-live="polite" data-no-drag data-keep-clear>
-        {phase !== 'end' && <Steps game={game} />}
-        {phase === 'ask' && <Question city={game.cities[round]!} hasPin={game.pin !== null} onLockIn={game.lockIn} />}
-        {phase === 'reveal' && <Answer result={results[round]!} findings={findings[round]} isLast={round === ROUNDS - 1} onNext={game.next} />}
-        {phase === 'end' && <Score game={game} />}
+        {free.isOn ? <Tally free={free} /> : phase !== 'end' && <Steps game={game} />}
+        {phase === 'ask' && <Question city={play.cities[round]!} hasPin={play.pin !== null} onLockIn={play.lockIn} />}
+        {phase === 'reveal' && (
+          <Answer
+            result={results[round]!}
+            findings={findings[round]}
+            isLast={!free.isOn && round === ROUNDS - 1}
+            onNext={play.next}
+          />
+        )}
+        {phase === 'end' && <Score game={game} onFreePlay={free.start} />}
       </div>
       <div className={styles.zoom} data-no-drag data-keep-clear>
         <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.5)}>
@@ -86,7 +103,7 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
   );
 }
 
-function tagsFor({ phase, round, results }: Game, findings: readonly Findings[]): Tag[] {
+function tagsFor({ phase, round, results }: Play, findings: readonly Findings[]): Tag[] {
   if (phase === 'ask') return [];
   if (phase === 'end') {
     return results.map(({ city }, i) => ({ label: city.name, kind: 'answer', place: city, delay: 1 + i * 0.35 }));
@@ -106,6 +123,16 @@ function Steps({ game: { results, round } }: { game: Game }) {
         );
       })}
     </ol>
+  );
+}
+
+/** How free play goes so far. */
+function Tally({ free: { count, average } }: { free: FreePlay }) {
+  if (!count) return null;
+  return (
+    <p className={styles.tally} data-keep-clear>
+      {count} {count === 1 ? 'city' : 'cities'}, average <b>{average}</b> out of 100
+    </p>
   );
 }
 
@@ -180,7 +207,12 @@ function Answer({ result, findings, isLast, onNext }: AnswerProps) {
   );
 }
 
-function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
+interface ScoreProps {
+  game: Game;
+  onFreePlay(): void;
+}
+
+function Score({ game: { day, results, streak, newDay }, onFreePlay }: ScoreProps) {
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
   const copy = async () => {
     try {
@@ -214,6 +246,9 @@ function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
       <Tomorrow onNewDay={newDay}>
         <button type="button" className={button.button} onClick={() => void copy()}>
           {{ no: 'Copy score', yes: 'Copied', failed: 'Copying is blocked here' }[copied]}
+        </button>
+        <button type="button" className={`${button.button} ${button.outline}`} onClick={onFreePlay}>
+          Free play
         </button>
       </Tomorrow>
       <p className={styles.credit}>

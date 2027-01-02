@@ -7,7 +7,7 @@ import { GlobeMap, OUTLINES } from './globe/GlobeMap';
 import { loadWorld } from './globe/loadWorld';
 import { FINALE_TIMING, revealFlight, type Findings } from './reveal';
 import type { Result } from './score';
-import type { Game } from './useGame';
+import type { Play } from './useGame';
 
 const KEY_STEP = 0.09; // radians
 const FINE_KEY_STEP = 0.02;
@@ -43,7 +43,7 @@ export function useGlobeMap(scene: Scene): { map: GlobeMap; atlas: Atlas | null 
 export function useGlobeMarks(
   scene: Scene,
   map: GlobeMap,
-  { phase, pin, results, round }: Game,
+  { phase, pin, results, round }: Play,
   findings: readonly Findings[],
 ): void {
   useEffect(() => {
@@ -99,7 +99,7 @@ function outlineCountries(
 }
 
 /** Taps, the wheel, pinching and the keyboard. Turning the globe by hand is part of the scene. */
-export function useGlobeControls(scene: Scene, actions: { onPlace: Game['movePin']; onConfirm(): void; onClose(): void; onKeys(isUsed: boolean): void }): void {
+export function useGlobeControls(scene: Scene, actions: { onPlace: Play['movePin']; onConfirm(): void; onClose(): void; onKeys(isUsed: boolean): void }): void {
   const placeAt = useEffectEvent((point: { x: number; y: number }) => {
     const place = scene.stages.globe.placeAt(point);
     if (place) actions.onPlace(place);

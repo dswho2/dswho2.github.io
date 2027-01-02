@@ -50,6 +50,9 @@ differs. After adding one on a small island, run `npm run data:world` so that th
 `src/game/globe/shores.ts` says from which size on lakes and islands get a line, and how close the globe has to be. Any
 change to the list also changes which cities come up on which day.
 
+Once the five are done, free play gives random cities for as long as you like. It saves nothing, and leaves out the cities
+of the next 60 daily games.
+
 `/game/` is a short link that opens the game.
 
 ## Commands

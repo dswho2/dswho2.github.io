@@ -44,12 +44,13 @@ class Deck {
 }
 
 /**
- * The cities of a day, all in different countries. Which ones are left depends on all days before, so it deals those too.
- * That takes a few milliseconds for ten years. Days before the first have the same cities as the first.
+ * The cities of each day in a span, all in different countries. Which ones are left depends on all days before, so it
+ * deals those too. That takes a few milliseconds for ten years. Days before the first have the same cities as the first.
  */
-export function citiesOf(day: number): City[] {
+export function citiesBetween(firstDay: number, lastDay: number): City[][] {
   const decks = LINE_UP.map(({ tier, count, seed }) => ({ deck: new Deck(CITIES[tier], seed), count }));
-  for (let current = 1; ; current++) {
+  const days: City[][] = [];
+  for (let day = 1; day === 1 || day <= lastDay; day++) {
     const countries = new Set<string>();
     const dealt = decks.flatMap(({ deck, count }) =>
       Array.from({ length: count }, () => {
@@ -58,6 +59,9 @@ export function citiesOf(day: number): City[] {
         return city;
       }),
     );
-    if (current >= day) return dealt;
+    if (day >= firstDay || day >= lastDay) days.push(dealt);
   }
+  return days;
 }
+
+export const citiesOf = (day: number): City[] => citiesBetween(day, day)[0]!;

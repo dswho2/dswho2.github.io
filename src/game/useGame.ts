@@ -5,11 +5,10 @@ import { citiesOf, dayNumber } from './daily';
 import { addGuess, loadProgress, saveProgress } from './progress';
 import { judge, ROUNDS, type Result } from './score';
 
-export interface Game {
-  day: number;
+/** What the daily game and free play have in common. */
+export interface Play {
   cities: readonly City[];
   results: readonly Result[];
-  streak: number;
   /** `ask` until a guess is locked in, then `reveal`, and `end` after the last round. */
   phase: 'ask' | 'reveal' | 'end';
   round: number;
@@ -18,6 +17,11 @@ export interface Game {
   movePin(place: Place): void;
   lockIn(): void;
   next(): void;
+}
+
+export interface Game extends Play {
+  day: number;
+  streak: number;
   /** Starts over with the cities of today, once the day has changed. */
   newDay(): void;
 }

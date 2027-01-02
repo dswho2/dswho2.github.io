@@ -46,6 +46,11 @@
   font-weight: 650;
 }
 
+.bar span {
+  display: flex;
+  gap: 18px;
+}
+
 .bar button {
   min-height: 44px;
   padding: 0 4px;
@@ -109,6 +114,18 @@
 
 .steps li[data-state='done'] {
   border-color: #57c2d6;
+}
+
+.tally {
+  margin-bottom: 22px;
+  color: #a9d3dc;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tally b {
+  color: #fff;
+  font-weight: 650;
 }
 
 .label {
@@ -312,6 +329,13 @@ h2 + .local {
 
   .steps li {
     flex: 1;
+  }
+
+  .tally {
+    position: fixed;
+    top: 56px;
+    left: 18px;
+    margin: 0;
   }
 
   .label {
