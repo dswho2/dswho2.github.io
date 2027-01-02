@@ -1,9 +1,9 @@
-import { clamp } from '../../lib/math';
+import { clamp, lerp } from '../../lib/math';
 import { Random } from '../models/random';
-import { HEAD, LEG, MARGIN, NOSE } from './pose';
+import { LEG, MARGIN, NOSE, type Spot } from './pose';
 import { LENGTH } from './tail';
 
-export type CatPictures = Record<'body' | 'leg' | 'face', ImageData>;
+export type CatPictures = Record<'body' | 'leg' | 'paw' | 'head' | 'face', ImageData>;
 
 /** Four numbers each for every dot. cat.vert.glsl says what they are. */
 export interface Dots {
@@ -13,12 +13,12 @@ export interface Dots {
 
 export interface CatParts {
   /** Dark dots behind the bright ones, which keep the globe from shining through. */
-  backs: Record<'body' | 'leg' | 'tail', Dots>;
-  dots: Record<'body' | 'leg' | 'tail' | 'face' | 'nose', Dots>;
+  backs: Record<'body' | 'leg' | 'tail' | 'paw' | 'head', Dots>;
+  dots: Record<'body' | 'leg' | 'tail' | 'paw' | 'head' | 'face' | 'nose', Dots>;
   mask: Mask;
 }
 
-/** Where the body and the leg are, for the pointer. */
+/** Where the cat is, without its tail, for the pointer. */
 export interface Mask {
   cells: Uint8Array;
   columns: number;
@@ -31,6 +31,11 @@ const BACK = { gap: 4.5, stray: 0, size: 17 };
 const MASK_CELL = 4;
 /** Half the width of the strip in which the dots of the tail are strewn. */
 const TAIL_STRIP = 25;
+/** How round the corners of the nose are, from 0 to 1. Rounding takes some away, which growing gives back. */
+const NOSE_ROUNDING = 0.42;
+const NOSE_GROWTH = 1.1;
+/** Dots per pixel. */
+const NOSE_DENSITY = 1.36;
 
 interface Strewing {
   /** Between two dots, on average. */
@@ -41,7 +46,7 @@ interface Strewing {
 }
 
 /** In the pictures gray is light, and alpha is what is cat. */
-export function buildCat({ body, leg, face }: CatPictures): CatParts {
+export function buildCat({ body, leg, paw, head, face }: CatPictures): CatParts {
   const random = new Random(7);
   const fur = { gap: GAP, stray: 22, size: 1 };
   return {
@@ -49,15 +54,19 @@ export function buildCat({ body, leg, face }: CatPictures): CatParts {
       body: strew(body, BACK, random),
       leg: strew(leg, BACK, random, LEG),
       tail: strewTail(BACK, random),
+      paw: strew(paw, BACK, random),
+      head: strew(head, BACK, random),
     },
     dots: {
-      body: strew(body, fur, random, null, HEAD),
+      body: strew(body, fur, random),
       leg: strew(leg, fur, random, LEG),
       tail: strewTail({ ...fur, gap: GAP * 0.93 }, random),
+      paw: strew(paw, fur, random),
+      head: strew(head, fur, random),
       face: strew(face, { gap: 1.35, stray: 0.7, size: 0.66 }, random),
       nose: strewNose(random),
     },
-    mask: createMask([body, leg]),
+    mask: createMask([body, leg, paw, head]),
   };
 }
 
@@ -70,7 +79,6 @@ function strew(
   { gap, stray, size }: Strewing,
   { next }: Random,
   leg: readonly [top: number, bottom: number] | null = null,
-  calmFrom = Infinity,
 ): Dots {
   const place: number[] = [];
   const look: number[] = [];
@@ -82,8 +90,8 @@ function strew(
     if (alpha < 0.04) continue;
     const x = u * width - MARGIN;
     const y = v * height;
-    // Near the edge, dots come loose. Less so around the head.
-    const far = (x > calmFrom ? 0.3 : 1) * stray * next() ** 3 * (alpha < 0.97 ? 1 : stray > 10 ? 0.55 : 0.2);
+    // Near the edge, dots come loose.
+    const far = stray * next() ** 3 * (alpha < 0.97 ? 1 : stray > 10 ? 0.55 : 0.2);
     const angle = next() * Math.PI * 2;
     place.push(x + Math.cos(angle) * far, y + Math.sin(angle) * far, leg ? clamp((y - leg[0]) / (leg[1] - leg[0])) : 0, size);
     look.push(data[k]! / 255, alpha * alpha * (1 - 0.6 * Math.min(1, far / (stray + 1))), next(), next());
@@ -106,20 +114,49 @@ function strewTail({ gap, stray, size }: Strewing, { next }: Random): Dots {
   return { place, look };
 }
 
-/** A soft triangle. */
+/** A triangle with round corners: a smaller one, and everything around it up to a distance. */
 function strewNose({ next }: Random): Dots {
-  const [a, b, c] = NOSE as [(typeof NOSE)[0], (typeof NOSE)[0], (typeof NOSE)[0]];
-  const count = Math.round((620 * Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))) / 910);
+  const sides = NOSE.map((_, i) => distance(NOSE[(i + 1) % 3]!, NOSE[(i + 2) % 3]!));
+  const around = sides.reduce((sum, side) => sum + side);
+  const [a, b, c] = NOSE as [Spot, Spot, Spot];
+  const radius = (Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / around) * NOSE_GROWTH;
+  const rounding = radius * NOSE_ROUNDING;
+  // Shrunk toward the middle of the circle that fits inside, so that every side moves in equally.
+  const middle = [0, 1].map((k) => NOSE.reduce((sum, corner, i) => sum + corner[k]! * sides[i]!, 0) / around);
+  const core = NOSE.map(([x, y]): Spot => {
+    const scale = NOSE_GROWTH * (1 - NOSE_ROUNDING);
+    return [lerp(middle[0]!, x, scale), lerp(middle[1]!, y, scale)];
+  });
+
+  const [left, right, top, bottom] = [0, 1].flatMap((k) => {
+    const values = core.map((corner) => corner[k]!);
+    return [Math.min(...values) - rounding, Math.max(...values) + rounding];
+  }) as [number, number, number, number];
   const place: number[] = [];
   const look: number[] = [];
-  for (let i = 0; i < count; i++) {
-    let u = next();
-    let v = next();
-    if (u + v > 1) [u, v] = [1 - u, 1 - v];
-    place.push(a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * v, a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v, 0, 0.62);
+  for (let i = Math.floor((right - left) * (bottom - top) * NOSE_DENSITY); i > 0; i--) {
+    const spot: Spot = [lerp(left, right, next()), lerp(top, bottom, next())];
+    if (distanceToTriangle(spot, core) > rounding) continue;
+    place.push(...spot, 0, 0.62);
     look.push(0.05 + 0.4 * next(), 0.8, next(), 0.55 + 0.45 * next());
   }
   return { place: new Float32Array(place), look: new Float32Array(look) };
+}
+
+const distance = (a: Spot, b: Spot): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** 0 inside. */
+function distanceToTriangle([x, y]: Spot, corners: readonly Spot[]): number {
+  let nearest = Infinity;
+  let side = 0;
+  corners.forEach(([fromX, fromY], i) => {
+    const [toX, toY] = corners[(i + 1) % 3]!;
+    const [edgeX, edgeY] = [toX - fromX, toY - fromY];
+    const along = clamp(((x - fromX) * edgeX + (y - fromY) * edgeY) / (edgeX * edgeX + edgeY * edgeY));
+    nearest = Math.min(nearest, Math.hypot(x - fromX - edgeX * along, y - fromY - edgeY * along));
+    side += Math.sign(edgeX * (y - fromY) - edgeY * (x - fromX));
+  });
+  return Math.abs(side) === 3 ? 0 : nearest;
 }
 
 function createMask(pictures: readonly ImageData[]): Mask {

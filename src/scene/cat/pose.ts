@@ -18,17 +18,15 @@ const SINK = 10;
 const fromPhoto = ([x, y]: Spot): Spot => [x * 0.57 - 25, y * 0.57 + 53];
 
 export const SHOULDER = fromPhoto([712, 545]);
-export const ELBOW = fromPhoto([728, 755]);
-export const WRIST = fromPhoto([728, 905]);
+export const ELBOW = fromPhoto([743, 755]);
+export const WRIST = fromPhoto([763, 893]);
 /** Where the front leg starts and ends, from top to bottom. */
 export const LEG = [fromPhoto([0, 520])[1], fromPhoto([0, 1025])[1]] as const;
 /** How far down the leg its two joints begin and end. */
 const ELBOW_BEND = [0.3, 0.62] as const;
 const WRIST_BEND = [0.66, 0.88] as const;
-/** From here on to the right is its head. */
-export const HEAD = 485;
 export const CHEST = 380;
-export const NOSE = ([[911, 521], [914, 574], [967, 574]] as const).map(fromPhoto);
+export const NOSE = ([[946.8, 650.3], [968.4, 699.3], [1020.9, 681.4]] as const).map(fromPhoto);
 
 /** Where a point of the pictures is, seen from the middle of the globe. */
 export function onGlobe([x, y]: Spot): [x: number, y: number] {

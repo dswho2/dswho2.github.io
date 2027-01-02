@@ -16,10 +16,12 @@ import vertexShader from '../shaders/cat.vert.glsl?raw';
 import type { Frame, Point, StageContext } from '../stages/Stage';
 import { craft } from '../workshop/craft';
 import { readPicture } from '../workshop/readPicture';
-import legUrl from './arm.webp?url';
 import bodyUrl from './body.webp?url';
 import type { Dots, Mask } from './build';
 import faceUrl from './face.webp?url';
+import headUrl from './head.webp?url';
+import legUrl from './leg.webp?url';
+import pawUrl from './paw.webp?url';
 import { inPicture, MARGIN, POSE_DEFINES, toPose } from './pose';
 import { JOINTS, Tail, THICKNESS } from './tail';
 
@@ -60,16 +62,18 @@ export class Cat {
   private isStill = false;
 
   async load(context: StageContext): Promise<void> {
-    const [body, leg, face, moves] = await Promise.all([
+    const [body, leg, paw, head, face, moves] = await Promise.all([
       readPicture(bodyUrl),
       readPicture(legUrl),
+      readPicture(pawUrl),
+      readPicture(headUrl),
       readPicture(faceUrl),
       fetch(tailMovesUrl).then((response) => {
         if (!response.ok) throw new Error(`Could not load the moves of the tail: ${response.status}`);
         return response.arrayBuffer();
       }),
     ]);
-    const { backs, dots, mask } = await craft('cat', { body, leg, face });
+    const { backs, dots, mask } = await craft('cat', { body, leg, paw, head, face });
     const tail = new Tail(new Int16Array(moves));
     this.uniforms.spine.value = tail.spine;
     // From back to front. Two layers of dark hide the globe completely.
@@ -79,6 +83,10 @@ export class Cat {
     this.add(dots.tail, { TAIL: 1 });
     this.add(backs.leg, { BACK: 1 });
     this.add(dots.leg);
+    this.add(backs.paw, { BACK: 1 }, 2);
+    this.add(dots.paw);
+    this.add(backs.head, { BACK: 1 }, 2);
+    this.add(dots.head);
     this.add(dots.face);
     this.add(dots.nose, { PINK: 1 }, 1, { drift: { value: 0.2 }, gain: { value: 1.5 } });
     await context.prepare(this.object);

@@ -45,9 +45,11 @@ void main() {
   float edge = (1. - abs(v)) * width / 8.5;
   float form = pow(max(0., -v * (normal.x * .3 + normal.y * .8) + .52 * sqrt(max(0., 1. - v * v))), 1.5);
   float light = clamp(.06 + .33 * form + .4 * exp(-pow(edge, 1.3)) + look.x * .5, 0., 1.);
-  float soft = smoothstep(0., .1, s);
-  #ifndef BACK
-  soft *= smoothstep(0., .16, 1.06 - abs(v));
+  // The dark comes in after the dots, or it would show as a band on the back.
+  #ifdef BACK
+  float soft = smoothstep(.065, .115, s);
+  #else
+  float soft = smoothstep(.02, .1, s) * smoothstep(0., .16, 1.06 - abs(v));
   #endif
   vec2 onScreen = middle + p * unit;
 #else
