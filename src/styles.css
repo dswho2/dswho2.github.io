@@ -20,6 +20,11 @@
   scroll-behavior: smooth;
 }
 
+/* The scene shows how far along the page is, and the menu leads anywhere. */
+:root.scene {
+  scrollbar-width: none;
+}
+
 @media (orientation: portrait) {
   :root {
     --gutter: 1.125rem;

@@ -1,5 +1,6 @@
 import { projectImage } from '../content/images';
 import type { Project } from '../content/types';
+import { OutboundLink } from './OutboundLink';
 import styles from './ProjectDetails.module.css';
 
 export function ProjectDetails({ project }: { project: Project }) {
@@ -8,7 +9,7 @@ export function ProjectDetails({ project }: { project: Project }) {
     <article className={styles.project}>
       {image && (
         // The link below says the same thing, so this one is left out for keyboards and screen readers.
-        <a className={styles.thumbnail} href={href} tabIndex={-1} aria-hidden="true">
+        <OutboundLink className={styles.thumbnail} href={href} tabIndex={-1} aria-hidden="true">
           <img
             srcSet={projectImage(image)}
             sizes="(orientation: portrait) 40vw, 32vw"
@@ -17,16 +18,16 @@ export function ProjectDetails({ project }: { project: Project }) {
             loading="lazy"
             decoding="async"
           />
-        </a>
+        </OutboundLink>
       )}
       <h3>{title}</h3>
       <p className={styles.kind}>{kind}</p>
       <p>{summary}</p>
       {stack && <p className={styles.stack}>{stack}</p>}
       <p className={styles.link}>
-        <a href={href} aria-label={`View project: ${title}`}>
+        <OutboundLink href={href} aria-label={`View project: ${title}`}>
           View project
-        </a>
+        </OutboundLink>
       </p>
     </article>
   );

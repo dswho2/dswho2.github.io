@@ -75,9 +75,11 @@ export function Hero({ profile, resume, onOpenResume }: HeroProps) {
           </>
         )}
       </p>
-      <p className="scene-only" aria-hidden="true">
-        Scroll
-      </p>
+      <a className={`${styles.next} scene-only`} href="#about" aria-label="Go to About">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v16M5.5 13.5L12 20l6.5-6.5" />
+        </svg>
+      </a>
       {resume && <BoatButton onOpen={onOpenResume} />}
     </Section>
   );

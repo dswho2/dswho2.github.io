@@ -47,6 +47,44 @@
   padding: 0.375rem 0;
 }
 
+/* Down to the next section. */
+.next {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0 -0.75rem -0.75rem 0;
+  border-radius: 50%;
+  transition: background 0.25s;
+}
+
+.next:hover {
+  background: #ffeee41f;
+}
+
+.next svg {
+  width: 2.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(0.3125rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next svg {
+    animation: none;
+  }
+}
+
 /* Near the top, so that the sea and the boat stay in sight. */
 :global(.scene) .title {
   position: fixed;

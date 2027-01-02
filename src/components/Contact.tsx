@@ -1,5 +1,6 @@
 import type { Link } from '../content/types';
 import type { Resume } from '../content/resume';
+import { OutboundLink } from './OutboundLink';
 import { ResumeLink } from './ResumeLink';
 import { Section } from './Section';
 import styles from './Contact.module.css';
@@ -17,7 +18,7 @@ export function Contact({ links, resume, onOpenResume }: ContactProps) {
       <ul className={styles.links}>
         {links.map(({ label, href }) => (
           <li key={href}>
-            <a href={href}>{label}</a>
+            <OutboundLink href={href}>{label}</OutboundLink>
           </li>
         ))}
         {resume && (

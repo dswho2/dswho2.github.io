@@ -17,14 +17,12 @@
     linear-gradient(#03101ce0, #03101c00 6.875rem);
 }
 
-/* The page behind steps aside and holds still. Its scrollbar keeps its place, so that nothing shifts. */
+/* The page behind steps aside and holds still. */
 :global(:root):has(.game) {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
 :global(:root):has(.game) body {
-  /* Also seen beside the game, where the scrollbar was. */
   background: #03101c;
   touch-action: none;
 }

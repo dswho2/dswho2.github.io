@@ -1,6 +1,7 @@
 import styles from './Header.module.css';
 
 const SECTIONS = [
+  { label: 'About', href: '#about' },
   { label: 'Work', href: '#work' },
   { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
