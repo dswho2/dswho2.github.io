@@ -69,7 +69,7 @@ export class DragController {
       moved: false,
     };
     handle.grab();
-    if (handle.isGrabbable) document.body.dataset.cursor = 'grabbing';
+    if (handle.isGrabbable && !handle.isPressable) document.body.dataset.cursor = 'grabbing';
   };
 
   private onMove = (event: PointerEvent): void => {
@@ -82,6 +82,7 @@ export class DragController {
     const point = { x: event.clientX, y: event.clientY };
     drag.moved ||= Math.hypot(point.x - drag.origin.x, point.y - drag.origin.y) >= drag.threshold;
     if (!drag.moved) return;
+    if (drag.handle.isGrabbable) document.body.dataset.cursor = 'grabbing';
     drag.handle.drag(drag.last, point, Math.max(0.008, (event.timeStamp - drag.lastTime) / 1000));
     drag.last = point;
     drag.lastTime = event.timeStamp;
@@ -114,7 +115,9 @@ export class DragController {
   };
 
   private hover(event: PointerEvent): void {
-    if (this.handleUnder(event)?.isGrabbable) document.body.dataset.cursor = 'grab';
+    const handle = this.handleUnder(event);
+    if (handle?.isPressable) document.body.dataset.cursor = 'pointer';
+    else if (handle?.isGrabbable) document.body.dataset.cursor = 'grab';
     else delete document.body.dataset.cursor;
   }
 }

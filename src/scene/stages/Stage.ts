@@ -59,6 +59,8 @@ export interface Handle {
   release(outcome: 'tap' | 'drag' | 'cancel', point: Point): void;
   /** Shows a hand as the cursor. */
   isGrabbable?: boolean;
+  /** Shows a pointing finger instead, until it is dragged. */
+  isPressable?: boolean;
   /** True when buttons on top of it, such as star labels, can start a drag too. */
   includesButtons?: boolean;
 }

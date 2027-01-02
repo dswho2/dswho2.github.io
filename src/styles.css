@@ -64,6 +64,10 @@ body[data-cursor='grab'] {
   cursor: grab;
 }
 
+body[data-cursor='pointer'] {
+  cursor: pointer;
+}
+
 body[data-cursor='grabbing'],
 body[data-cursor='grabbing'] * {
   cursor: grabbing !important;

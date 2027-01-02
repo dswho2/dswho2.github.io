@@ -97,6 +97,7 @@ src/
     Scene.ts          reads the scroll position, moves the camera, draws
     ParticleField.ts  the points, in one draw call
     sea/              the water, what floats on it and what lives in it
+    cat/              the cat that sleeps on the globe
     hole/             what happens to a galaxy that is spun too hard
     workshop/         builds what the page rarely needs, in a worker, once someone is about to find it
     stages/           one file per section: shape, camera, color, interaction

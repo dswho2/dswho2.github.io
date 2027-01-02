@@ -8,13 +8,24 @@
   font-weight: 500;
 }
 
-.header::before {
+/* A shade for what scrolls by below the menu, in two halves that blend into each other. */
+.header::before,
+.header::after {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0 0 -2.5rem;
   background: linear-gradient(#0009, #0000);
+  mask-image: linear-gradient(to right, #000 45%, #0000 65%);
   pointer-events: none;
+}
+
+.header::before {
+  opacity: var(--shade, 1);
+}
+
+.header::after {
+  mask-image: linear-gradient(to right, #0000 45%, #000 65%);
 }
 
 .header a {

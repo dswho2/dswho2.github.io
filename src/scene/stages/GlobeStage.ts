@@ -1,6 +1,7 @@
 import { Group, Matrix4, Ray, Sphere, Vector3, type Object3D, type PerspectiveCamera, type Vector4 } from 'three';
 import type { Profile } from '../../content/types';
 import { clamp, damping, lerp, smootherstep, toRadians, wrapAngle } from '../../lib/math';
+import { Cat } from '../cat/Cat';
 import { color } from '../color';
 import { Form, Layer } from '../Layer';
 import { GLOBE_RADIUS, toPlace, toSphere, type Place } from '../models/earth';
@@ -69,7 +70,9 @@ export class GlobeStage implements Stage {
   readonly home = { position: new Vector3(), facing: 0 };
   /** Where the globe is on the screen, in CSS pixels. */
   readonly screen = { x: 0, y: 0, radius: 0 };
-  readonly objects = [new Group()] as const;
+  private readonly cat = new Cat();
+  /** What the game draws, and the cat. */
+  readonly objects = [new Group(), this.cat.object] as const;
   /** 0 in the About section, 1 once the game has the globe. */
   focus = 0;
   /** 1 for the whole globe, up to `MAX_ZOOM`. */
@@ -106,6 +109,7 @@ export class GlobeStage implements Stage {
       this.layer.a = attributes;
       context.invalidate();
     }, ignoreFailure);
+    this.cat.load(context).catch((error: unknown) => console.error('Could not draw the cat.', error));
   }
 
   /** Calls back when the globe is tapped rather than turned. */
@@ -221,7 +225,7 @@ export class GlobeStage implements Stage {
     this.home.position.copy(this.homeOnGlobe).applyMatrix4(layer.transform);
   }
 
-  afterFilming(frame: Frame, camera: PerspectiveCamera, pointSize: number): void {
+  afterFilming(frame: Frame, camera: PerspectiveCamera, pointSize: number, presence: number): void {
     this.camera = camera;
     const { viewport } = frame;
     const { screen, center, focus, zoom } = this;
@@ -232,6 +236,7 @@ export class GlobeStage implements Stage {
     const focalLength = viewport.height / 2 / Math.tan(toRadians(camera.fov / 2));
     screen.radius = (GLOBE_RADIUS / Math.sqrt(distance * distance - GLOBE_RADIUS * GLOBE_RADIUS)) * focalLength;
     this.pixelsPerRadian = (GLOBE_RADIUS / (distance - GLOBE_RADIUS)) * focalLength;
+    this.cat.update(frame, screen, presence * clamp(1 - focus * 3));
     const { transform } = this.layer;
     this.overlay?.update({ frame, camera, transform, center, focus, zoom, pointSize, pixelsPerRadian: this.pixelsPerRadian });
   }
@@ -246,7 +251,8 @@ export class GlobeStage implements Stage {
 
   getHandle(point: Point): Handle | null {
     const { x, y, radius } = this.screen;
-    if (Math.hypot(point.x - x, point.y - y) > radius) return null;
+    const isOnCat = this.cat.covers(point);
+    if (!isOnCat && Math.hypot(point.x - x, point.y - y) > radius) return null;
     const ball = turnHandle(this.turntable, (from, to) => {
       // In the game the ground stays under the pointer, however close it is. Towards the poles a turn moves it less.
       const pixels = lerp(radius, this.pixelsPerRadian, this.focus);
@@ -255,13 +261,16 @@ export class GlobeStage implements Stage {
     });
     return {
       ...ball,
+      isPressable: isOnCat && !this.frame?.still,
       drag: (...movement) => {
         this.goal = this.target = this.tour = null;
         ball.drag(...movement);
       },
       release: (outcome, at) => {
         ball.release(outcome, at);
-        if (outcome === 'tap') for (const listener of this.tapListeners) listener(at);
+        if (outcome !== 'tap') return;
+        if (isOnCat) this.cat.swipe();
+        else for (const listener of this.tapListeners) listener(at);
       },
     };
   }
@@ -283,6 +292,7 @@ export class GlobeStage implements Stage {
       turntable.snap();
       return;
     }
+    this.followCat(dt);
     turntable.step(dt);
     if (turntable.isHeld) {
       this.tour = null;
@@ -302,6 +312,19 @@ export class GlobeStage implements Stage {
     } else if (turntable.idle > DRIFT_DELAY) {
       turntable.targetX += dt * 0.05 * Math.min(1, (turntable.idle - DRIFT_DELAY) / 2);
     }
+  }
+
+  dispose(): void {
+    this.cat.dispose();
+  }
+
+  /** The cat's paw takes the globe along, unless the visitor holds it. */
+  private followCat(dt: number): void {
+    const { turntable, cat } = this;
+    if (turntable.isHeld) cat.spin = 0;
+    if (!cat.spin) return;
+    turntable.targetX += cat.spin * dt;
+    turntable.idle = 0;
   }
 
   private travel(tour: NonNullable<GlobeStage['tour']>, time: number): void {
