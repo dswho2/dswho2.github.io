@@ -66,7 +66,7 @@ export class Scene {
   private lastTime = 0;
   private stillFrameRequested = false;
   private isDisposed = false;
-  /** Pointer in clip space, as it is and smoothed, and how present it is. */
+  /** Pointer in clip space, as it is for the points and smoothed for the camera, and how present it is. */
   private readonly pointer = { target: new Vector2(), smooth: new Vector2(), isInside: false, presence: 0 };
   /** Camera sway follows the pointer, but not while something is being dragged. */
   private sway = 0;
@@ -365,7 +365,7 @@ export class Scene {
     this.background.lerpColors(from.background, to.background, eased);
     this.field.setLayers(from.layer, to.layer);
 
-    this.raycaster.setFromCamera(pointer.smooth, camera);
+    this.raycaster.setFromCamera(pointer.target, camera);
     const { origin, direction } = this.raycaster.ray;
     uniforms.rayOrigin.value.copy(origin);
     uniforms.rayDirection.value.copy(direction);
