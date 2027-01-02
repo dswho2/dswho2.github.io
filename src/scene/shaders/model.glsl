@@ -4,9 +4,12 @@ Dot resting(Layer layer, vec4 point, vec4 color) {
   vec3 p = point.xyz * POSITION_RANGE;
   float brightness = point.w * POSITION_RANGE;
   float behavior = floor(color.a * 255. + .5);
-  if (behavior == BEHAVIOR_FIXED) {
-    float c = cos(layer.spin), s = sin(layer.spin);
-    p.xz = vec2(p.x * c - p.z * s, p.x * s + p.z * c);
+  if (behavior == BEHAVIOR_DISC || behavior == BEHAVIOR_BULGE) {
+    Dot star = Dot(p, brightness, color.rgb, 1.);
+    if (behavior == BEHAVIOR_DISC) star = inDisc(star);
+    else star = inBulge(star);
+    star.brightness = mix(star.brightness, -.06, behindDust(star.position, layer.spin));
+    return star;
   } else if (behavior == BEHAVIOR_SNOW) {
     p.y = mod(p.y - time * .22, 3.6);
     p.x += .12 * sin(time * .6 + p.z * 3.);

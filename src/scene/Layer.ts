@@ -29,8 +29,6 @@ export class Layer {
   birth = 0;
   drain = 0;
   nova = 0;
-  /** The way it turns while it falls. -1 is clockwise, 1 is not. */
-  swirl = -1;
 
   a: ModelAttributes | null = null;
   b: ModelAttributes | null = null;

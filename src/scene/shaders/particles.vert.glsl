@@ -18,7 +18,7 @@ struct Layer {
   float borders;
   // A galaxy on its way into a black hole, and out of it again. See hole.glsl.
   bool isFalling;
-  float infall, press, birth, drain, nova, swirl;
+  float infall, press, birth, drain, nova;
 };
 
 // Place in a square from -1 to 1, a size variation, and a random number that staggers every transition.
@@ -38,11 +38,12 @@ const float PI = 3.14159265;
 const int FORM_SEA = 0;
 const int FORM_CANYON = 1;
 
-const float BEHAVIOR_FIXED = 1.;
+const float BEHAVIOR_DISC = 1.;
 const float BEHAVIOR_SNOW = 2.;
 const float BEHAVIOR_MIST = 3.;
 const float BEHAVIOR_WATER = 4.;
 const float BEHAVIOR_BORDER = 5.;
+const float BEHAVIOR_BULGE = 6.;
 
 struct Dot {
   vec3 position;
@@ -71,6 +72,7 @@ float stagger(float amount, float spread) {
 
 #include <sea>
 #include <canyon>
+#include <sombrero>
 #include <model>
 #include <hole>
 

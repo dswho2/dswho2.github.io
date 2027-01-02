@@ -26,8 +26,6 @@ export interface DiscState {
   mass: number;
   birth: number;
   drain: number;
-  /** The way it turns. -1 is clockwise. */
-  way: number;
 }
 
 /** Half the shadow's width, in dots, from which on they have room. */
@@ -53,7 +51,6 @@ export class HoleDots {
       mass: { value: 0 },
       birth: { value: 0 },
       drain: { value: 0 },
-      way: { value: -1 },
       pointSize: { value: 1 },
       crowd: { value: 1 },
       gain: { value: gain },

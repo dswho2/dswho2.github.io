@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { UNITS_PER_YEAR, type Timeline } from '../lib/timeline';
 import { HOLE_DEFINES } from './hole/constants';
+import { GALAXY_DEFINES } from './models/galaxies/motion';
 import { Form, Layer, type ModelAttributes } from './Layer';
 import { POSITION_RANGE, type PointModel } from './models/PointCloud';
 import { Random } from './models/random';
@@ -58,6 +59,7 @@ export class ParticleField {
       uniforms: this.uniforms,
       defines: {
         ...HOLE_DEFINES,
+        ...GALAXY_DEFINES,
         MAX_RINGS,
         STRATA: timeline.strata.length,
         UNITS_PER_YEAR: UNITS_PER_YEAR.toFixed(4),

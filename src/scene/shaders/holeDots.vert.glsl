@@ -3,8 +3,6 @@ uniform vec3 center;
 uniform float size, time, strength, pointSize, crowd, gain;
 // The hole's share of its final mass, and how far its disc has spread and has been swallowed again.
 uniform float mass, birth, drain;
-// In the picture it turns counterclockwise. The other way around, everything is mirrored, also the side that shines at us.
-uniform float way;
 attribute vec3 color, orbit;
 varying vec4 vColor;
 const float PI = 3.14159265, LIFE = 2.4, THREAD = .07;
@@ -43,7 +41,8 @@ void main() {
   } else {
     show = smoothstep(.1, .4, birth) * smoothstep(.95, .7, drain);
   }
-  at.x *= way;
+  // In the picture it turns counterclockwise. Here everything is mirrored, also the side that shines at us.
+  at.x = -at.x;
   vec3 c = normalize(cameraPosition - center);
   vec3 right = normalize(cross(vec3(0., 1., 0.), c));
   vec3 over = cross(c, right);

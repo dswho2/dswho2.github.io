@@ -2,7 +2,7 @@ import type { Rgb } from './color';
 import { Random } from './random';
 
 /** What a point does on its own once it is in place. The vertex shader reads the same numbers. */
-export const Behavior = { still: 0, fixed: 1, snow: 2, mist: 3, water: 4, border: 5 } as const;
+export const Behavior = { still: 0, disc: 1, snow: 2, mist: 3, water: 4, border: 5, bulge: 6 } as const;
 export type Behavior = (typeof Behavior)[keyof typeof Behavior];
 
 /** Positions are stored as 16-bit fractions of this distance, which halves the memory of full floats. */

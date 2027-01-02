@@ -4,6 +4,7 @@ import { Observable } from '../../lib/observable';
 import { color } from '../color';
 import { BlackHole } from '../hole/BlackHole';
 import { Form, Layer } from '../Layer';
+import { DRIFT_SPEED } from '../models/galaxies/motion';
 import { GALAXIES, GALAXY_IDS, type GalaxyId } from '../models/galaxies';
 import { Recurring } from '../Recurring';
 import { turnHandle } from '../turnHandle';
@@ -14,7 +15,6 @@ const SIDE = 2.45;
 const MORPH_TIME = 1.9; // seconds
 const REVEAL_RATE = 2;
 const DRIFT_DELAY = 1.6; // seconds after the last touch
-const DRIFT_SPEED = 0.045;
 /** Within this angle the shown star counts as being at the front already. */
 const AT_FRONT = 0.12;
 /** Seconds it takes at most to get the black hole ready. */
@@ -91,7 +91,7 @@ export class GalaxyStage implements Stage {
 
   /** Moves the selection along. Turning on is clockwise. */
   step(direction: 1 | -1): void {
-    this.hole.pressed(direction);
+    this.hole.pressed();
     this.select((this.active.value + direction + this.starCount) % this.starCount, direction);
   }
 

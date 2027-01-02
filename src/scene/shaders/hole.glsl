@@ -17,6 +17,8 @@ vec3 onBall(float a, float b) {
 
 // The share of dots that are stars right away.
 const float GAS = .72;
+// As the galaxies turn by themselves. Throwing one the other way does not change that.
+const float CLOCKWISE = -1.;
 const vec3 WARM = vec3(1., .74, .46), HOT = vec3(.74, .87, 1.);
 
 Dot collapsing(Dot point, Layer layer, vec3 center, vec3 p, float size, vec3 up) {
@@ -30,14 +32,14 @@ Dot collapsing(Dot point, Layer layer, vec3 center, vec3 p, float size, vec3 up)
   float left = pow(1. - fallen * fallen, .667);
   // What turns keeps turning, and faster the closer it gets. So it arrives on a spiral. It has to outrun the arms: on
   // their way in, they look as if they turned the other way.
-  float angle = layer.swirl * (3.4 * log(1.04 / (left + .04)) + 3.2 * pow(layer.infall, 1.5));
+  float angle = CLOCKWISE * (3.4 * log(1.04 / (left + .04)) + 5.5 * pow(layer.infall, 1.6));
   float c = cos(angle), s = sin(angle);
   vec3 side = cross(up, flatP);
   flatP = (flatP * c + side * s) * left;
 
   // In the middle it piles up in a small ball, that burns and is pressed into a point.
   float core = mix(.12 + .26 * layer.infall, .02, layer.press);
-  float whirl = time * 2.4 * layer.swirl + seed.w * 6.3;
+  float whirl = time * 2.4 * CLOCKWISE + seed.w * 6.3;
   vec3 ball = onBall(fract(seed.z * 7.31 + seed.w * 3.7), fract(seed.x * 9.7 + whirl * .16)) * core * size * .36 * sqrt(-2. * log(fract(seed.z * 91.7) * .995 + .005));
   float arrived = smoothstep(.16, 0., left);
   point.position = center + flatP + up * height * left + ball * arrived;
@@ -62,7 +64,7 @@ Dot exploding(Dot point, Layer layer, vec3 center, vec3 p, float size, vec3 up) 
   float flown = 1. - exp(-age * 1.5 * (1. + uneven * (seed.w / GAS - .5)));
   // The new galaxy comes out spinning, and slows down until only its usual drift is left.
   float left = max(0., 1. - age / NOVA);
-  float turn = -layer.swirl * (.7 * (1. - flown) + 2.8 * left * left * left);
+  float turn = -CLOCKWISE * (.7 * (1. - flown) + 2.8 * left * left * left);
   // It is a ball of fire before it is flat.
   vec3 home = p * cos(turn) + cross(up, p) * sin(turn) + up * dot(up, p) * (1. - cos(turn));
   vec3 puff = away * size * .42 * sqrt(fract(seed.y * 91.3)) * flown * (1. - eased(age / 2.2));

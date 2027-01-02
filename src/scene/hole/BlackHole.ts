@@ -57,8 +57,6 @@ export class BlackHole {
   private isWanted = false;
   private start: number | null = null;
   private moment: Moment = momentAt(0);
-  /** The way the galaxy was last turned. -1 is clockwise, which is how it drifts by itself. */
-  private way = -1;
   private turned = 0;
   private lastTurn = 0;
 
@@ -97,12 +95,10 @@ export class BlackHole {
     if (this.disc) this.isWanted = true;
   }
 
-  /** The galaxy was turned on to another project. Turning on is clockwise. */
-  pressed(direction: 1 | -1): void {
+  /** The galaxy was turned on to another project. */
+  pressed(): void {
     this.load();
-    if (this.start !== null) return;
-    this.turned += PRESS;
-    this.way = -direction;
+    if (this.start === null) this.turned += PRESS;
   }
 
   /** The galaxy was let go, still turning this fast. */
@@ -116,12 +112,10 @@ export class BlackHole {
     this.lastTurn = turntable.targetX;
     if (still) return this.end();
     if (this.start === null) {
-      if (turntable.isHeld && moved) this.way = Math.sign(moved);
       this.turned = Math.max(0, this.turned + (turntable.isHeld ? Math.abs(moved) : 0) - dt * FORGET);
       if (this.turned > TURNS) this.isWanted = true;
       if (!this.isWanted || !this.disc) return;
       this.start = time;
-      this.layer.swirl = this.way;
     }
     this.moment = momentAt(time - this.start);
     if (this.moment.isOver) return this.end();
@@ -142,7 +136,7 @@ export class BlackHole {
     const shadow = ((top - middle) / 2) * viewport.height;
 
     disc.points.visible = glow.visible = birth > 0 && nova === 0 && mass > 0;
-    disc.update({ transform, size, time, pointSize, shadow, mass, birth, drain, strength: presence, way: this.layer.swirl });
+    disc.update({ transform, size, time, pointSize, shadow, mass, birth, drain, strength: presence });
     glow.material.uniforms.center!.value.setFromMatrixPosition(transform);
     glow.material.uniforms.shadow!.value = SHADOW * size * Math.max(mass, 0.01);
     glow.material.uniforms.strength!.value = presence * ramp(0.1, 0.8, birth) * (1 - ramp(0.2, 0.9, drain));
@@ -168,7 +162,6 @@ export class BlackHole {
     this.start = null;
     this.isWanted = false;
     this.turned = 0;
-    this.way = -1;
     this.layer.isFalling = false;
   }
 
