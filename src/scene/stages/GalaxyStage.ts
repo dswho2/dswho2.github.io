@@ -91,6 +91,7 @@ export class GalaxyStage implements Stage {
 
   /** Moves the selection along. Turning on is clockwise. */
   step(direction: 1 | -1): void {
+    this.hole.pressed();
     this.select((this.active.value + direction + this.starCount) % this.starCount, direction);
   }
 

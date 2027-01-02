@@ -26,11 +26,14 @@ const DOTS = 170_000;
 /** Turning the galaxy this fast, or this far in one go, is too much for it. */
 const QUICK = 1.3; // radians per second
 const TURNS = 3; // radians
-/** Turning by hand is forgotten at this rate. */
+/** A press on an arrow counts as this much. Five quick ones are too much. */
+const PRESS = 0.75; // radians
+/** Turning is forgotten at this rate. */
 const FORGET = 0.4; // radians per second
 // Seconds.
-const FALL = 3.4;
-const STAY = 10;
+const FALL = 2.6;
+/** From the start of the fall. */
+const STAY = 4.6;
 const BURST = 1.5;
 /** Labels come back this long after the hole starts to give way. */
 const LABELS = 0.5;
@@ -83,6 +86,12 @@ export class BlackHole {
   /** Lets the galaxy fall in, if everything is ready. */
   summon(): void {
     if (this.disc) this.isWanted = true;
+  }
+
+  /** The galaxy was turned on to another project. */
+  pressed(): void {
+    this.load();
+    if (this.start === null) this.turned += PRESS;
   }
 
   /** The galaxy was let go, still turning this fast. */
