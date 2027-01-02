@@ -16,7 +16,7 @@ const STIR_SPACING = 0.9;
 /** The opening: a slow swell of embers, and the resume as a paper boat. */
 export class SeaStage implements Stage {
   readonly layer = new Layer(Form.sea);
-  readonly shot = { position: new Vector3(0, 1.25, 8), target: new Vector3(0, 0.1, 0), portraitRetreat: 1.6 };
+  readonly shot = { position: new Vector3(0, 1.25, 8), target: new Vector3(0, 0.4, 0), portraitRetreat: 1.6 };
   readonly background = DEEP.clone();
   readonly palette = { low: color('#a31d30'), middle: color('#ff6a47'), high: color('#ffe3cf') };
   density = 1;

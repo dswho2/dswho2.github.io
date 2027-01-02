@@ -25,7 +25,7 @@ export function Hero({ profile, resume, onOpenResume }: HeroProps) {
 
   useLayoutEffect(() => {
     const title = titleRef.current!;
-    linesRef.current = [...title.querySelectorAll('svg')].map((svg, i) => new StretchLine(svg, name[i]!));
+    linesRef.current = [...title.querySelectorAll<SVGSVGElement>(':scope > svg')].map((svg, i) => new StretchLine(svg, name[i]!));
     const fit = () => {
       for (const line of linesRef.current) {
         line.measure();

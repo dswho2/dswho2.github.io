@@ -29,7 +29,7 @@
 .title svg {
   display: block;
   width: 100%;
-  height: min(25vh, 23vw);
+  height: min(17.5vh, 16vw);
   overflow: hidden;
 }
 
@@ -47,11 +47,11 @@
   padding: 6px 0;
 }
 
-/* Centered on the screen, a little above the middle. */
+/* Near the top, so that the sea and the boat stay in sight. */
 :global(.scene) .title {
   position: fixed;
   z-index: -1;
-  top: calc(45.5svh - min(25.7vh, 23.7vw));
+  top: max(92px, 12.5svh);
   left: 4vw;
   width: 92vw;
   margin: 0;
@@ -65,17 +65,6 @@
   }
 
   .title svg {
-    height: 17vh;
-  }
-
-  :global(.scene) .title {
-    top: calc(45.5svh - 17.7vh);
-  }
-}
-
-/* On phones the name sits higher, so that there is open water for the boat. */
-@media (max-width: 800px) and (orientation: portrait) {
-  :global(.scene) .title {
-    top: calc(35svh - 17.7vh);
+    height: 14vh;
   }
 }

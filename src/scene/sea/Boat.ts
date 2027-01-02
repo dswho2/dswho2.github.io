@@ -6,31 +6,41 @@ import {
   Matrix4,
   Mesh,
   PlaneGeometry,
+  Points,
   Quaternion,
   ShaderMaterial,
   TextureLoader,
   Vector3,
+  type BufferGeometry,
   type PerspectiveCamera,
   type Texture,
 } from 'three';
 import { clamp, damping, lerp, toRadians } from '../../lib/math';
 import fragmentShader from '../shaders/boat.frag.glsl?raw';
 import { withParts } from '../shaders';
+import edgesFragmentShader from '../shaders/boatEdges.frag.glsl?raw';
+import edgesVertexShader from '../shaders/boatEdges.vert.glsl?raw';
 import vertexShader from '../shaders/boat.vert.glsl?raw';
 import type { Frame, Handle, Point } from '../stages/Stage';
+import { Floating } from './Floating';
+import { createBoatEdges, HALF_HEIGHT, HALF_WIDTH } from './paperBoat';
 import { MAX_RINGS, WAKE_HEIGHT, type Water } from './water';
 
 /** Where it sails, in world units. `home` is where it starts, `near` is closest to the viewer. */
 const COURSE = {
-  landscape: { home: 3.9, near: 4.5, far: -9, scale: 0.58, margin: 0.85 },
-  portrait: { home: 4.6, near: 5.2, far: -5.5, scale: 0.5, margin: 0.5 },
+  landscape: { home: 1, near: 2, far: -9, scale: 0.3, margin: 0.6 },
+  portrait: { home: 1.8, near: 2.8, far: -6.5, scale: 0.26, margin: 0.35 },
 };
-const HALF_WIDTH = 0.85;
-const HALF_HEIGHT = 1.1;
-const DOT_COLUMNS = 54;
+/** How far below the water its keel lies, as a part of its size. */
+const DRAUGHT = 0.15;
+/** Width of the line along its edges, in pixels. */
+const EDGE_WIDTH = 2.4;
+const DOT_COLUMNS = 54; // how finely the print shows on the paper
 const UNFOLD_TIME = 1.5; // seconds
 const FOLD_TIME = 1.2;
 const TOP_SPEED = 6;
+/** How strongly it slides down the side of a wave. */
+const SLIDE = 0.9;
 const WAKE_SPEED = 0.9;
 const WAKE_SPACING = 0.55;
 const THROW_WINDOW = 120; // milliseconds of hand movement that set the speed of a throw
@@ -49,6 +59,8 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 /** The resume, folded into a paper boat. It floats, drifts, can be dragged and thrown, and unfolds to be read. */
 export class Boat {
   readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
+  private readonly edges: Points<BufferGeometry, ShaderMaterial>;
+  private readonly floating: Floating;
   /** Where it is on the screen, for the button that covers it. */
   readonly screen = { x: 0, y: 0, radius: 0, isReachable: false };
   private isHovered = false;
@@ -56,7 +68,7 @@ export class Boat {
   private readonly uniforms;
   private readonly position = { x: Number.NaN, z: 0 };
   private readonly velocity = { x: 0, z: 0 };
-  private heading = 0.3;
+  private course: number | null = null;
   private sinceWake = 0;
   /** 0 afloat, 1 open in front of the reader. */
   private progress = 0;
@@ -68,6 +80,7 @@ export class Boat {
 
   constructor(water: Water) {
     this.water = water;
+    this.floating = new Floating(water);
     const blank = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
     blank.needsUpdate = true;
     this.uniforms = {
@@ -80,11 +93,13 @@ export class Boat {
       opacity: { value: 0 },
       hover: { value: 0 },
       afloat: { value: true },
+      pixelsPerUnit: { value: 1 },
+      lineWidth: { value: 1 },
     };
     const material = new ShaderMaterial({
       uniforms: this.uniforms,
       defines: { MAX_RINGS, HALF_WIDTH, HALF_HEIGHT },
-      vertexShader,
+      vertexShader: withParts(vertexShader),
       fragmentShader: withParts(fragmentShader),
       transparent: true,
       side: DoubleSide,
@@ -92,6 +107,19 @@ export class Boat {
     this.mesh = new Mesh(new PlaneGeometry(2 * HALF_WIDTH, 2 * HALF_HEIGHT, 68, 176), material);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
+
+    const edges = new ShaderMaterial({
+      uniforms: this.uniforms,
+      defines: { MAX_RINGS, HALF_WIDTH, HALF_HEIGHT },
+      vertexShader: withParts(edgesVertexShader),
+      fragmentShader: edgesFragmentShader,
+      transparent: true,
+      depthWrite: false,
+    });
+    this.edges = new Points(createBoatEdges(), edges);
+    this.edges.frustumCulled = false;
+    this.edges.renderOrder = 3;
+    this.mesh.add(this.edges);
   }
 
   /** Without a page it is a boat of plain paper. */
@@ -186,10 +214,12 @@ export class Boat {
       else this.drift(time, dt);
       this.move(dt);
     }
-    this.place(time, dt);
+    this.place(dt);
 
     const { uniforms, progress, risen } = this;
     uniforms.time.value = time;
+    uniforms.lineWidth.value = EDGE_WIDTH * viewport.pixelRatio;
+    uniforms.pixelsPerUnit.value = ((viewport.height / 2) * viewport.pixelRatio) / Math.tan(toRadians(camera.fov / 2));
     uniforms.risen.value = risen;
     uniforms.fold.value = 1 - smooth(clamp(progress * 1.35 - 0.35));
     uniforms.afloat.value = risen < 0.05;
@@ -209,6 +239,8 @@ export class Boat {
     this.uniforms.page.value.dispose();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.edges.geometry.dispose();
+    this.edges.material.dispose();
   }
 
   /** Half the width of the visible sea at a depth, less a margin. */
@@ -231,25 +263,41 @@ export class Boat {
     }
   }
 
-  /** A slow loop out towards the horizon, across and back. Passing waves push it off course. */
+  /** A slow loop out towards the horizon, across and back. It glides along its keel, slides down the waves, and a splash pushes it. */
   private drift(time: number, dt: number): void {
     const course = COURSE[this.frame!.viewport.orientation];
-    const away = (0.5 - 0.5 * Math.cos(time * 0.13)) ** 1.9;
-    const goalZ = lerp(course.home, course.far + 1.5, away);
-    const goalX = this.reachAt(goalZ) * 0.68 * Math.sin(time * 0.17 + 0.8);
-    const { position, velocity } = this;
-    let pushX = (clamp((goalX - position.x) * 0.4, -0.8, 0.8) - velocity.x) * 0.7;
-    let pushZ = (clamp((goalZ - position.z) * 0.4, -0.8, 0.8) - velocity.z) * 0.7;
+    const outward = (0.5 - 0.5 * Math.cos(time * 0.1)) ** 1.9;
+    const goalZ = lerp(course.home, course.far + 1.5, outward);
+    const goalX = this.reachAt(goalZ) * 0.62 * Math.sin(time * 0.13 + 0.8);
+    const { position, velocity, water, floating } = this;
+    const toX = goalX - position.x;
+    const toZ = goalZ - position.z;
+    const distance = Math.hypot(toX, toZ);
+    this.course = distance > 0.3 ? Math.atan2(toZ, toX) : null;
+    const wind = Math.min(0.34, distance * 0.3) / Math.max(distance, 0.01);
+
+    // Water holds the hull from the side, but lets it run ahead.
+    const cos = Math.cos(floating.heading);
+    const sin = Math.sin(floating.heading);
+    const ahead = velocity.x * cos + velocity.z * sin;
+    const aside = velocity.z * cos - velocity.x * sin;
+    const dragAhead = -ahead * (0.5 + 0.25 * Math.abs(ahead));
+    const dragAside = -aside * (1.1 + 0.6 * Math.abs(aside));
+    const span = 0.35;
+    const slopeX = (water.height(position.x + span, position.z) - water.height(position.x - span, position.z)) / (2 * span);
+    const slopeZ = (water.height(position.x, position.z + span) - water.height(position.x, position.z - span)) / (2 * span);
+    let pushX = toX * wind + dragAhead * cos - dragAside * sin - slopeX * SLIDE;
+    let pushZ = toZ * wind + dragAhead * sin + dragAside * cos - slopeZ * SLIDE;
     for (const { x, z, height, start } of this.water.rings) {
       if (height < WAKE_HEIGHT) continue;
       const dx = position.x - x;
       const dz = position.z - z;
-      const distance = Math.hypot(dx, dz) || 0.01;
+      const away = Math.hypot(dx, dz) || 0.01;
       const age = time - start;
-      const front = distance - 2.3 * age;
-      const push = (height * 13 * Math.exp(-front * front * 2) * Math.exp(-age * 0.6)) / (1 + distance * 0.3);
-      pushX += (dx / distance) * push;
-      pushZ += (dz / distance) * push;
+      const front = away - 2.3 * age;
+      const push = (height * 13 * Math.exp(-front * front * 2) * Math.exp(-age * 0.6)) / (1 + away * 0.3);
+      pushX += (dx / away) * push;
+      pushZ += (dz / away) * push;
     }
     velocity.x += pushX * dt;
     velocity.z += pushZ * dt;
@@ -278,33 +326,24 @@ export class Boat {
     }
   }
 
-  /** Sits on the water and leans with it, or comes up to the reader. */
-  private place(time: number, dt: number): void {
-    const { mesh, position, velocity, water } = this;
+  /** Floats on the water, or comes up to the reader. */
+  private place(dt: number): void {
+    const { mesh, position, velocity, floating } = this;
     const { x, z } = position;
     const { scale } = COURSE[this.frame!.viewport.orientation];
-    const span = 0.3;
-    const left = water.height(x - span, z);
-    const right = water.height(x + span, z);
-    const back = water.height(x, z - span);
-    const front = water.height(x, z + span);
-    const level = (left + right + back + front + water.height(x, z) * 2) / 6;
-    SLOPE.set((left - right) / (2 * span), 1, (back - front) / (2 * span)).normalize();
+    const speed = Math.hypot(velocity.x, velocity.z);
+    const course = this.hand || speed > 0.8 ? (speed > 0.15 ? Math.atan2(velocity.z, velocity.x) : null) : this.course;
+    floating.step(x, z, velocity, course, scale, dt);
 
-    // It points where it is going, either end first, and swings slowly when it lies still.
-    let course = Math.atan2(velocity.z, velocity.x);
-    course -= Math.PI * Math.round(course / Math.PI);
-    const going = Math.min(1, Math.hypot(velocity.x, velocity.z) * 2);
-    const swing = 0.28 + 0.2 * Math.sin(time * 0.19);
-    this.heading = lerp(this.heading, lerp(swing, clamp(course, -1, 1), going), damping(1.4, dt));
-
-    const tipX = clamp(-velocity.x * 0.07, -0.35, 0.35);
-    const tipZ = clamp(-velocity.z * 0.05, -0.25, 0.25);
-    const up = SLOPE.add(OFFSET.set(tipX, 0, tipZ)).normalize();
-    const ahead = AHEAD.set(Math.cos(this.heading), 0, Math.sin(this.heading));
-    ahead.addScaledVector(up, -ahead.dot(up)).normalize();
-    mesh.quaternion.setFromRotationMatrix(BASIS.makeBasis(ahead, up, ACROSS.crossVectors(ahead, up)));
-    mesh.position.set(x, level - 0.07, z);
+    const { heading } = floating;
+    const climb = floating.pitch.value;
+    const lean = floating.roll.value;
+    const ahead = AHEAD.set(Math.cos(heading) * Math.cos(climb), Math.sin(climb), Math.sin(heading) * Math.cos(climb));
+    const across = ACROSS.set(-Math.sin(heading) * Math.cos(lean), Math.sin(lean), Math.cos(heading) * Math.cos(lean));
+    const up = SLOPE.crossVectors(across, ahead).normalize();
+    across.crossVectors(ahead, up);
+    mesh.quaternion.setFromRotationMatrix(BASIS.makeBasis(ahead, up, across));
+    mesh.position.set(x, floating.heave.value - DRAUGHT * scale, z);
     mesh.scale.setScalar(scale);
     this.updateScreen(scale);
 
@@ -355,7 +394,7 @@ export class Boat {
     // Held by the sail, so the water is a little below the pointer.
     const held = y + this.screen.radius * 0.35;
     const ray = OFFSET.set((x / width) * 2 - 1, 1 - (held / height) * 2, 0.5).unproject(camera).sub(origin).normalize();
-    const reach = ray.y < -0.03 ? (this.mesh.position.y + 0.07 - origin.y) / ray.y : Infinity;
+    const reach = ray.y < -0.03 ? (this.mesh.position.y + DRAUGHT * course.scale - origin.y) / ray.y : Infinity;
     const z = reach > 0 && reach < 60 ? origin.z + ray.z * reach : course.far;
     const depth = clamp(z, course.far, course.near);
     return { x: origin.x + (ray.x * (depth - origin.z)) / ray.z, z: depth };
