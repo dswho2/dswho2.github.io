@@ -18,12 +18,12 @@
       "imageFocus": "50% 30%"
     },
     {
-      "title": "SondeLink",
-      "kind": "Live map",
-      "summary": "Tracks 1,000+ weather balloons around the world and predicts where they’re headed. The live data doesn’t say which balloon is which, so I built a matching algorithm that follows each one by its position, altitude and direction.",
-      "stack": "React, TypeScript, Node.js, PostgreSQL, Leaflet",
-      "href": "https://github.com/dswho2/sonde-link",
-      "image": "sondelink.png"
+      "title": "This Website",
+      "kind": "Interactive portfolio",
+      "summary": "You’re looking at it. As you scroll, one cloud of around 280,000 particles turns into a sea, a globe, a canyon of my past jobs and this galaxy. The globe also hosts a daily geography game with nearly 7,000 cities.",
+      "stack": "React, TypeScript, three.js, WebGL, Vite",
+      "href": "https://github.com/dswho2/dswho2.github.io",
+      "image": "this-website.png"
     },
     {
       "title": "RAG-Based Recipe Generator",
