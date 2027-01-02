@@ -8,6 +8,8 @@
   /* Dark enough to read over snow and sand. */
   text-shadow: 0 0 2px #03101c, 0 0 3px #03101c, 0 0 4px #03101c, 0 0 6px #03101c, 0 0 9px #03101c, 0 0 14px #03101c;
   opacity: 0;
+  /* Otherwise the browser moves text by whole pixels, which trembles beside the smooth globe. */
+  will-change: transform;
 }
 
 .tag > span {

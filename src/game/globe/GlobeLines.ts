@@ -110,6 +110,7 @@ export class GlobeLines {
       if (size === ANIMATED_SIZE) {
         geometry.setAttribute('tint', new InterleavedBufferAttribute(buffer, 4, 4));
         geometry.setAttribute('timing', new InterleavedBufferAttribute(buffer, 2, 8));
+        geometry.setAttribute('arrival', new InterleavedBufferAttribute(buffer, 1, size + 8));
       }
     }
     geometry.instanceCount = this.count;

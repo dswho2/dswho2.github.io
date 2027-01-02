@@ -313,6 +313,9 @@ export class GlobeStage implements Stage {
     const caughtUp = smootherstep(clamp(seconds / (path.landing * CATCH_UP)));
     turntable.targetX = lerp(x, goal.x, caughtUp);
     turntable.targetY = lerp(y, goal.y, caughtUp);
+    // The path is smooth already. Trailing it would only add the unevenness of the frames.
+    turntable.x = turntable.targetX;
+    turntable.y = turntable.targetY;
     if (seconds >= path.landing) this.tour = null;
   }
 

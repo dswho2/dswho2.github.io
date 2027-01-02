@@ -3,6 +3,7 @@ attribute vec4 from, to; // position, and the zoom at which it has fully appeare
 #ifdef ANIMATED
 attribute vec4 tint; // color and width
 attribute vec2 timing; // when it appears, and how bright it stays
+attribute float arrival; // when the next point appears
 #endif
 uniform mat4 globe;
 uniform vec3 center;
@@ -36,7 +37,12 @@ void main() {
   if (shown <= 0.) return;
 
   vec3 start = (globe * vec4(from.xyz, 1.)).xyz;
-  vec3 end = (globe * vec4(to.xyz, 1.)).xyz;
+  vec3 tip = to.xyz;
+#ifdef ANIMATED
+  // The newest piece grows, so that the end of the line glides instead of stepping from point to point.
+  if (arrival > timing.x) tip = mix(from.xyz, tip, clamp(age / (arrival - timing.x), 0., 1.));
+#endif
+  vec3 end = (globe * vec4(tip, 1.)).xyz;
   shown *= smoothstep(-.01, .06, min(facing(start), facing(end)));
   if (shown <= 0.) return;
 

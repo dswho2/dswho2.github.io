@@ -31,6 +31,17 @@ describe('the line to the city', () => {
     expect(longitude).toBeCloseTo(TOKYO.longitude);
   });
 
+  it('is followed without jitter', () => {
+    const frame = 1 / 60;
+    for (const to of [TOKYO, { latitude: 48.9, longitude: 2.4 }, { latitude: -33.9, longitude: 151.2 }]) {
+      const line = new Flight(LONDON, to, 0, (angle) => 1 + angle * 0.8);
+      const views = Array.from({ length: Math.ceil(line.landing / frame) }, (_, i) => line.viewAt(i * frame).longitude);
+      const moves = views.slice(1).map((longitude, i) => longitude - views[i]!);
+      const changes = moves.slice(1).map((move, i) => Math.abs(move - moves[i]!));
+      expect(Math.max(...changes)).toBeLessThan(0.25 * Math.max(...moves.map(Math.abs)));
+    }
+  });
+
   it.each([
     ['over the pole', { latitude: 50, longitude: 10 }, { latitude: 50, longitude: -170.5 }],
     ['past the pole', { latitude: 60, longitude: 0 }, { latitude: 55, longitude: 150 }],

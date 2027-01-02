@@ -15,8 +15,8 @@ export class Flight {
   readonly duration: number;
   private readonly start: Vector;
   private readonly end: Vector;
-  /** The longitude along the way in radians, added up from the start. Any average follows from two of these. */
-  private readonly longitudes: readonly number[];
+  /** In radians, along the way. Any average follows from two sums. */
+  private readonly longitudes: readonly { at: number; sum: number }[];
 
   /** `duration` may depend on the angle between both ends, in radians. */
   constructor(from: Place, to: Place, delay: number, duration: (angle: number) => number) {
@@ -66,20 +66,26 @@ export class Flight {
     return { latitude: tip.latitude, longitude: toDegrees(wrapAngle(sum / (2 * reach))) };
   }
 
-  private addUpLongitudes(): number[] {
-    const sums = [0];
-    let before = toRadians(this.placeAt(0).longitude);
+  /** The longitude at each step without jumps from 180 to -180, and the sum of all up to there. */
+  private addUpLongitudes(): { at: number; sum: number }[] {
+    let at = toRadians(this.placeAt(0).longitude);
+    let sum = 0;
+    const longitudes = [{ at, sum }];
     for (let i = 1; i <= STEPS; i++) {
-      const longitude = before + wrapAngle(toRadians(this.placeAt(i / STEPS).longitude) - before);
-      sums.push(sums[i - 1]! + (before + longitude) / 2 / STEPS);
-      before = longitude;
+      const next = at + wrapAngle(toRadians(this.placeAt(i / STEPS).longitude) - at);
+      sum += (at + next) / 2 / STEPS;
+      at = next;
+      longitudes.push({ at, sum });
     }
-    return sums;
+    return longitudes;
   }
 
   private longitudesUntil(progress: number): number {
     const step = Math.min(STEPS - 1, Math.floor(progress * STEPS));
-    return lerp(this.longitudes[step]!, this.longitudes[step + 1]!, progress * STEPS - step);
+    const from = this.longitudes[step]!;
+    const part = progress * STEPS - step;
+    // Exact between the steps too. Anything rougher shows as a jitter of the whole globe.
+    return from.sum + ((from.at + lerp(from.at, this.longitudes[step + 1]!.at, part)) / 2) * (part / STEPS);
   }
 }
 
