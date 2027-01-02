@@ -4,7 +4,7 @@
       "company": "Avoma",
       "role": "Backend engineer",
       "start": "2026-02",
-      "summary": "Backend work across Avoma’s AI products, from the chat assistant 1.3K people use every day to the builder customers use to make their own agents. Led file generation from PRD to launch in a month, built file uploads and the Google Drive integration, and made CRM data searchable in plain English. Tracked down slow endpoints along the way, including one that went from 2.7s to 350ms.",
+      "summary": "Led and built everything that lets Avoma’s AI chat work with files: uploading them, generating PDFs, slide decks and spreadsheets, and integrations like Google Drive and Gamma. Took file generation from PRD to launch in one month, for 1.3K daily users. Built the backend for the AI agent builder, opened up CRM data to plain-English questions, and made slow endpoints up to 7.7x faster.",
       "stack": "Python, Django, PostgreSQL, Celery, S3, Claude API"
     },
     {
