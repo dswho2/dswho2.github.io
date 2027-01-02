@@ -16,8 +16,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rolldownOptions: { input: ['index.html', 'admin/index.html'] },
-    // three.js alone is about 500 kB before compression. It loads after the page is readable.
-    chunkSizeWarningLimit: 700,
+    // three.js is about 500 kB before compression and the list of cities about 700 kB. Both load after the page is readable.
+    chunkSizeWarningLimit: 900,
   },
   test: { environment: 'node' },
 });

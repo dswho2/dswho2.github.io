@@ -44,6 +44,7 @@ const COUNTRY_NAMES = {
   'St. Kitts and Nevis': 'Saint Kitts and Nevis',
   'St. Pierre and Miquelon': 'Saint Pierre and Miquelon',
   'St. Vin. and Gren.': 'Saint Vincent and the Grenadines',
+  'São Tomé and Principe': 'São Tomé and Príncipe',
   'Timor-Leste': 'East Timor',
   'Turks and Caicos Is.': 'Turks and Caicos Islands',
   'U.S. Virgin Is.': 'U.S. Virgin Islands',

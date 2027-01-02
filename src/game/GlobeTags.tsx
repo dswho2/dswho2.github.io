@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { clamp, damping } from '../lib/math';
 import type { Scene } from '../scene/Scene';
-import { useSceneFrame } from '../scene/SceneContext';
+import { useScene, useSceneFrame } from '../scene/SceneContext';
 import type { Place } from '../scene/models/earth';
 import type { Viewport } from '../scene/stages/Stage';
 import { MAX_ZOOM } from '../scene/stages/GlobeStage';
@@ -42,6 +42,7 @@ interface Box {
 const PIN_HEIGHT = { guess: 0.05, answer: 0.17 };
 const GAP = 16; // pixels between a pin and its name
 const MARGIN = 4;
+const EDGE = 6; // pixels between the name of a pin and the side of the screen
 /** At this zoom every country shows its name, whether there is room or not. */
 const ALL_NAMES_ZOOM = MAX_ZOOM * 0.88;
 
@@ -57,6 +58,7 @@ const overlaps = (a: Box, b: Box) =>
 export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
   const listRef = useRef<HTMLDivElement>(null);
   const keepClearRef = useRef<Box[]>([]);
+  const scene = useScene();
   const sizesRef = useRef<{ width: number; height: number }[]>([]);
   const opacitiesRef = useRef<number[]>([]);
 
@@ -72,6 +74,7 @@ export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
           width: width + 2 * MARGIN,
           height: height + 2 * MARGIN,
         }));
+      scene?.invalidate();
     };
     // Calls back once for the sizes at the start too.
     const observer = new ResizeObserver(measure);
@@ -81,10 +84,10 @@ export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
       observer.disconnect();
       removeEventListener('resize', measure);
     };
-  }, []);
+  }, [scene]);
 
-  useSceneFrame((scene, { viewport, dt, still }) => {
-    const { globe } = scene.stages;
+  useSceneFrame((current, { viewport, dt, still }) => {
+    const { globe } = current.stages;
     const taken: Box[] = [];
     [...listRef.current!.children].forEach((element, i) => {
       const tag = tags[i];
@@ -92,8 +95,8 @@ export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
       const size = (sizesRef.current[i] ??= { width: element.offsetWidth, height: element.offsetHeight });
       const { box, opacity } =
         tag.kind === 'country'
-          ? placeCountry(scene, tag, size, viewport, keepClearRef.current, taken)
-          : placePin(scene, tag, size, viewport, keepClearRef.current);
+          ? placeCountry(current, tag, size, viewport, keepClearRef.current, taken)
+          : placePin(current, tag, size, viewport, keepClearRef.current, taken);
       if (opacity > 0.1) taken.push(box);
       // Country names come and go as the globe moves, so they fade.
       const before = opacitiesRef.current[i] ?? 0;
@@ -127,17 +130,27 @@ function placePin(
   { width, height }: Size,
   viewport: Viewport,
   keepClear: readonly Box[],
+  taken: readonly Box[],
 ): Placed {
   const { globe } = scene.stages;
   const lift = PIN_HEIGHT[kind] * pinScaleAt(globe.zoom);
   const { position, facing } = globe.locate(place, lift);
   const { x, y } = scene.toScreen(position);
-  const [left, right] = [x - GAP - width, x + GAP];
   const isPartnerRight = partner !== undefined && scene.toScreen(globe.locate(partner, lift).position).x > x;
-  const goesLeft = right + width + 6 > viewport.width || (isPartnerRight && left > 8);
-  const boxes = (goesLeft ? [left, right] : [right, left]).map((side) => ({ x: side, y: y - 13, width, height }));
-  const box = boxes.find((candidate) => !keepClear.some((other) => overlaps(candidate, other)));
-  return { box: box ?? boxes[0]!, opacity: box ? clamp((facing - 0.03) * 9) : 0 };
+  const beside = [x + GAP, x - GAP - width].map((side) => ({ x: side, y: y - 13, width, height }));
+  if (isPartnerRight) beside.reverse();
+  // A long name on a narrow screen may only fit above or below.
+  const centered = clamp(x - width / 2, EDGE, Math.max(EDGE, viewport.width - width - EDGE));
+  const isOnScreen = x > 0 && x < viewport.width;
+  const stacked = isOnScreen ? [y + GAP, y - GAP - height].map((top) => ({ x: centered, y: top, width, height })) : [];
+  const possible = [...beside, ...stacked].filter(
+    (candidate) =>
+      candidate.x >= EDGE &&
+      candidate.x + width <= viewport.width - EDGE &&
+      !keepClear.some((other) => overlaps(candidate, other)),
+  );
+  const box = possible.find((candidate) => !taken.some((other) => overlaps(candidate, other))) ?? possible[0];
+  return { box: box ?? beside[0]!, opacity: box ? clamp((facing - 0.03) * 9) : 0 };
 }
 
 function placeCountry(

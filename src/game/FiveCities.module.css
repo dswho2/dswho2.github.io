@@ -123,6 +123,33 @@
   font-size: 20px;
 }
 
+.local {
+  color: #a9d3dc;
+  font-size: 18px;
+  /* Room for the marks above and below Thai, Burmese and Urdu. */
+  line-height: 1.7;
+}
+
+h2 + .local {
+  margin-top: 8px;
+}
+
+.label:has(+ .local) {
+  margin-bottom: 0;
+}
+
+.rounds .local {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rounds li > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: baseline;
+}
+
 .points {
   margin: 14px 0;
   font-size: 20px;
@@ -321,6 +348,31 @@
 
   .zoom {
     display: none;
+  }
+}
+
+/* Short phones, where the final score would cover the globe. */
+@media (max-width: 800px) and (max-height: 740px) {
+  .total {
+    font-size: 64px;
+  }
+
+  .rounds {
+    margin-top: 8px;
+  }
+
+  .rounds li {
+    padding: 3px 0;
+  }
+
+  .countdown {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+
+  .credit {
+    margin-top: 4px;
+    font-size: 14px;
   }
 }
 

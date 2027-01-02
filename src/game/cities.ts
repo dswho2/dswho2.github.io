@@ -3,6 +3,9 @@ import tiers from './cities.json';
 
 export interface City extends Place {
   name: string;
+  /** Its name in its own language, and the code of that language. Left out where it is the same. */
+  local?: string;
+  lang?: string;
   /** Its state, province or other part of the country. */
   region: string;
   country: string;

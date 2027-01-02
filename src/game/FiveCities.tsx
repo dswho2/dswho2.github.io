@@ -114,6 +114,7 @@ function Question({ city, hasPin, onLockIn }: { city: City; hasPin: boolean; onL
     <>
       <p className={styles.label}>Find</p>
       <h2>{city.name}</h2>
+      <LocalName city={city} />
       <p className={styles.country}>
         {city.region}, {city.country}
       </p>
@@ -123,6 +124,16 @@ function Question({ city, hasPin, onLockIn }: { city: City; hasPin: boolean; onL
         </button>
       </p>
     </>
+  );
+}
+
+/** What the city is called where it is. `bdi` lets Arabic and Hebrew run their own way without moving to the right. */
+function LocalName({ city: { local, lang } }: { city: City }) {
+  if (!local) return null;
+  return (
+    <p className={styles.local}>
+      <bdi lang={lang}>{local}</bdi>
+    </p>
   );
 }
 
@@ -141,6 +152,7 @@ function Answer({ result, findings, isLast, onNext }: AnswerProps) {
       <p className={styles.label}>
         {city.name}, {city.region}, {city.country}
       </p>
+      <LocalName city={city} />
       <h2>
         <CountUp to={miles} duration={1500} suffix=" mi" /> away
       </h2>
@@ -190,7 +202,10 @@ function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
       <ol className={styles.rounds}>
         {results.map(({ city, miles, points }) => (
           <li key={`${city.name}, ${city.region}`}>
-            {city.name}
+            <div>
+              {city.name}
+              <LocalName city={city} />
+            </div>
             <span>{Math.round(miles).toLocaleString('en-US')} mi</span>
             <b>{points}</b>
           </li>

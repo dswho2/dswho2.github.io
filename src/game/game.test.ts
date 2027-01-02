@@ -12,6 +12,7 @@ describe('the cities', () => {
     expect(new Set(all.map(({ name, region, country }) => `${name}, ${region}, ${country}`)).size).toBe(all.length);
     const unclear = all.filter(({ name, region, country }) => !region.trim() || region === name || region === country);
     expect(unclear.map(({ name }) => name)).toEqual(['New York']);
+    expect(all.filter(({ name, local, lang }) => Boolean(local) !== Boolean(lang) || local === name)).toEqual([]);
     const misplaced = all.filter(({ latitude, longitude }) => Math.abs(latitude) >= 90 || Math.abs(longitude) > 180);
     expect(misplaced).toEqual([]);
   });
@@ -27,10 +28,10 @@ describe('the daily five', () => {
     expect(names(1)).toMatchInlineSnapshot(`
       [
         "San Salvador de Jujuy",
-        "Joinville",
-        "Koto",
-        "Grand Forks",
-        "Kaitong",
+        "Seinäjoki",
+        "Deventer",
+        "Gaborone",
+        "Gudur",
       ]
     `);
   });
