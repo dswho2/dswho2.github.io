@@ -3,6 +3,13 @@
 My portfolio. One cloud of about 280,000 points takes a different shape behind every section: a sea, a globe, a canyon
 wall whose layers are jobs, galaxies whose stars are projects, and maps from League of Legends.
 
+**[dswho2.github.io](https://dswho2.github.io/)**
+
+| | |
+|---|---|
+| ![The title page: the name over a sea of red points, with a paper boat on the waves](docs/screenshots/title.webp) | ![Work: a canyon wall with a timeline, where each layer is a job](docs/screenshots/work.webp) |
+| ![Projects: a spiral galaxy whose labeled stars are projects](docs/screenshots/projects.webp) | ![Contact: a map of Summoner's Rift made of points](docs/screenshots/contact.webp) |
+
 Built with React, TypeScript, three.js and Vite. The previous version is in
 [website_v2](https://github.com/dswho2/website_v2).
 
