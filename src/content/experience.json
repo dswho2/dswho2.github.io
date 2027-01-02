@@ -4,7 +4,7 @@
       "company": "Avoma",
       "role": "Backend engineer",
       "start": "2026-02",
-      "summary": "Led AI file generation from PRD to launch in one month, for a chat product with 1.3K daily users. The model writes a spec; my code validates it and renders one of seven file formats, and a cancelled chat never leaves half a file behind. Also cut a scorecard endpoint from about 730 queries to 116, taking it from 2.7s to 350ms.",
+      "summary": "Backend work across Avoma’s AI products, from the chat assistant 1.3K people use every day to the builder customers use to make their own agents. Led file generation from PRD to launch in a month, built file uploads and the Google Drive integration, and made CRM data searchable in plain English. Tracked down slow endpoints along the way, including one that went from 2.7s to 350ms.",
       "stack": "Python, Django, PostgreSQL, Celery, S3, Claude API"
     },
     {
