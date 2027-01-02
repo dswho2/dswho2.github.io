@@ -12,6 +12,7 @@ varying vec4 vColor;
 varying vec2 vAcross; // distance from the middle of the line, and half its width, in pixels
 
 const vec3 SHORE = vec3(.93, 1., .97);
+const float SHORE_WIDTH = .625; // in CSS pixels
 
 /** How squarely a point faces the camera. Below 0 it is behind the globe. Points in the air show over its edge for longer. */
 float facing(vec3 position) {
@@ -24,7 +25,7 @@ void main() {
   gl_Position = vec4(2., 2., 2., 1.);
   float shown = from.w < 0. ? 0. : from.w == 0. ? 1. : smoothstep(from.w * .8, from.w, zoom);
   vec3 color = SHORE;
-  float width = 1.2;
+  float width = SHORE_WIDTH;
 #ifdef ANIMATED
   float age = time - timing.x;
   shown *= step(0., age) * mix(1., timing.y, clamp((age - .35) * 1.3, 0., 1.));

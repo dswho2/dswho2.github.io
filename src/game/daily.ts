@@ -1,5 +1,5 @@
 import { Random } from '../scene/models/random';
-import { CITIES, type City, type Tier } from './cities';
+import { CITIES, countryNameOf, type City, type Tier } from './cities';
 
 /** The five of a day, easiest first. */
 const LINE_UP: readonly { tier: Tier; count: number; seed: number }[] = [
@@ -18,14 +18,46 @@ export const dayNumber = (now: Date): number =>
 export const untilTomorrow = (now: Date): number =>
   new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
 
-/** Goes through each tier in a fixed shuffled order, so a city only returns once the whole tier has had its turn. */
+/** Deals the cities of one tier in a fixed shuffled order. None returns before the whole tier has had its turn. */
+class Deck {
+  private readonly cities: readonly City[];
+  private readonly order: Uint32Array;
+  private turn = 0;
+  /** Passed over because of their country. They go first as soon as they can. */
+  private readonly waiting: City[] = [];
+
+  constructor(cities: readonly City[], seed: number) {
+    this.cities = cities;
+    this.order = new Random(seed).permutation(cities.length);
+  }
+
+  /** The next city that is not in one of these countries. */
+  deal(countries: ReadonlySet<string>): City {
+    const index = this.waiting.findIndex((city) => !countries.has(countryNameOf(city)));
+    if (index >= 0) return this.waiting.splice(index, 1)[0]!;
+    for (;;) {
+      const city = this.cities[this.order[this.turn++ % this.order.length]!]!;
+      if (!countries.has(countryNameOf(city))) return city;
+      this.waiting.push(city);
+    }
+  }
+}
+
+/**
+ * The cities of a day, all in different countries. Which ones are left depends on all days before, so it deals those too.
+ * That takes a few milliseconds for ten years. Days before the first have the same cities as the first.
+ */
 export function citiesOf(day: number): City[] {
-  return LINE_UP.flatMap(({ tier, count, seed }) => {
-    const cities = CITIES[tier];
-    const order = new Random(seed).permutation(cities.length);
-    return Array.from({ length: count }, (_, i) => {
-      const turn = (day - 1) * count + i;
-      return cities[order[((turn % cities.length) + cities.length) % cities.length]!]!;
-    });
-  });
+  const decks = LINE_UP.map(({ tier, count, seed }) => ({ deck: new Deck(CITIES[tier], seed), count }));
+  for (let current = 1; ; current++) {
+    const countries = new Set<string>();
+    const dealt = decks.flatMap(({ deck, count }) =>
+      Array.from({ length: count }, () => {
+        const city = deck.deal(countries);
+        countries.add(countryNameOf(city));
+        return city;
+      }),
+    );
+    if (current >= day) return dealt;
+  }
 }

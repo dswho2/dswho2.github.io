@@ -1,12 +1,12 @@
 // Bakes the map of the game: countries, seas, islands and lakes from Natural Earth (public domain).
-// Needed after a city is added to src/game/cities.json: npm run data:world
+// Needed after a city on a small island is added to src/game/cities.json: npm run data:world
 // Downloads about 7 MB from naturalearthdata.com's own storage the first time, into node_modules/.cache.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseZip } from 'shpjs';
 import { feature } from 'topojson-client';
 import { encodeLines } from '../src/scene/data/codec.ts';
-import { boundsOf, isInside, polygonsOf, simplify } from './geometry.mjs';
+import { boundsOf, isInside, polygonsOf, simplify, squareKilometers } from './geometry.mjs';
 
 const require = createRequire(import.meta.url);
 const root = new URL('..', import.meta.url);
@@ -32,6 +32,7 @@ const COUNTRY_NAMES = {
   'Fr. Polynesia': 'French Polynesia',
   'Fr. S. Antarctic Lands': 'French Southern Lands',
   'Heard I. and McDonald Is.': 'Heard Island',
+  Macao: 'Macau',
   Macedonia: 'North Macedonia',
   'Marshall Is.': 'Marshall Islands',
   'N. Cyprus': 'Northern Cyprus',
@@ -47,6 +48,7 @@ const COUNTRY_NAMES = {
   'Turks and Caicos Is.': 'Turks and Caicos Islands',
   'U.S. Virgin Is.': 'U.S. Virgin Islands',
   'United States of America': 'United States',
+  eSwatini: 'Eswatini',
   'W. Sahara': 'Western Sahara',
   'Wallis and Futuna Is.': 'Wallis and Futuna',
 };
@@ -89,8 +91,14 @@ const arcs = topology.arcs.map((steps) => {
   return rounded.length > 1 ? rounded : [rounded[0], rounded[0]];
 });
 const { geometries } = topology.objects.countries;
-/** French Guiana counts as France here, but nobody who taps South America means to say France. */
-const isFrenchGuiana = ([[[longitude, latitude]]]) => longitude < -50 && longitude > -56 && latitude > 0 && latitude < 7;
+/** These count as France here, but nobody who taps South America means to say France. West, south, east and north. */
+const OVERSEAS = {
+  'French Guiana': [-56, 0, -50, 7],
+  Guadeloupe: [-62, 15.7, -60.9, 16.6],
+  Martinique: [-61.4, 14.3, -60.7, 15],
+  Réunion: [55, -21.5, 56, -20.7],
+  Mayotte: [44.9, -13.1, 45.4, -12.5],
+};
 
 const countries = geometries.map(({ type, arcs: pieces, properties: { name } }) => ({
   name: COUNTRY_NAMES[name] ?? name,
@@ -98,29 +106,21 @@ const countries = geometries.map(({ type, arcs: pieces, properties: { name } }) 
 }));
 const shapeOf = ({ polygons }) => polygonsOf(feature(topology, { type: 'MultiPolygon', arcs: polygons }).geometry);
 const france = countries.find(({ name }) => name === 'France');
-const inGuiana = shapeOf(france).map(isFrenchGuiana);
-countries.push({ name: 'French Guiana', polygons: france.polygons.filter((_, i) => inGuiana[i]) });
-france.polygons = france.polygons.filter((_, i) => !inGuiana[i]);
+const overseasNames = shapeOf(france).map(([[[x, y]]]) =>
+  Object.keys(OVERSEAS).find((name) => {
+    const [west, south, east, north] = OVERSEAS[name];
+    return x > west && x < east && y > south && y < north;
+  }),
+);
+for (const name of Object.keys(OVERSEAS)) {
+  const polygons = france.polygons.filter((_, i) => overseasNames[i] === name);
+  if (!polygons.length) throw new Error(`${name} is not on the map.`);
+  countries.push({ name, polygons });
+}
+france.polygons = france.polygons.filter((_, i) => !overseasNames[i]);
 const shapes = countries.map(shapeOf);
 
-/** 0 inside. A port can fall just outside the simplified coast, so otherwise it is the distance to the coast. */
-function distanceTo(polygons, { longitude, latitude }) {
-  // Inside a hole is outside: Lesotho is a hole in South Africa.
-  if (polygons.some((rings) => rings.filter((ring) => isInside(longitude, latitude, ring)).length % 2)) return 0;
-  return Math.min(...polygons.flat(2).map(([x, y]) => Math.hypot(x - longitude, y - latitude)));
-}
-
 const cities = Object.values(JSON.parse(readFileSync(new URL('src/game/cities.json', root), 'utf8'))).flat();
-const countryOfCity = {};
-for (const city of cities) {
-  const distances = shapes.map((shape) => distanceTo(shape, city));
-  // Borders are simplified, so the country the city says it is in wins when it is this close.
-  const named = countries.findIndex(({ name }) => name === city.country);
-  const index = distances[named] < 0.1 ? named : distances.indexOf(Math.min(...distances));
-  if (distances[index] > 0.3) throw new Error(`No country found around ${city.name}.`);
-  if (countries[index].name !== city.country) console.warn(`${city.name}: ${city.country} is ${countries[index].name} on the map`);
-  countryOfCity[city.name] = index;
-}
 
 // Smaller seas first, so that the Red Sea wins over the Indian Ocean.
 const nameSea = (name) => {
@@ -158,21 +158,21 @@ function isNewIsland(ring) {
 const fineLand = [...(await download('10m_physical/ne_10m_land')), ...(await download('10m_physical/ne_10m_minor_islands'))].flatMap(
   ({ geometry }) => polygonsOf(geometry).map(([outline]) => outline),
 );
+/** In km². Smaller ones are not worth their bytes, unless a city is on them. */
+const SMALLEST = { lake: 150, island: 40 };
+const hasCity = (ring) => {
+  const [west, south, east, north] = boundsOf(ring);
+  return cities.some(({ latitude: y, longitude: x }) => x > west && x < east && y > south && y < north && isInside(x, y, ring));
+};
 const islands = fineLand
-  .filter(isNewIsland)
+  .filter((ring) => isNewIsland(ring) && (squareKilometers(ring) >= SMALLEST.island || hasCity(ring)))
   .map((ring) => round(simplify(ring, Math.min(0.01, describe(boundsOf(ring)).size * 0.06)), 500))
   .filter((ring) => ring.length > 3);
 
-const perimeter = (ring) =>
-  ring.reduce((sum, [x, y], i) => {
-    if (i === 0) return 0;
-    const [x0, y0] = ring[i - 1];
-    return sum + Math.hypot((x - x0) * Math.cos((y * Math.PI) / 180), y - y0);
-  }, 0);
 const lakes = (await download('10m_physical/ne_10m_lakes'))
   .flatMap(({ geometry }) => polygonsOf(geometry))
-  .filter(([shore]) => perimeter(shore) > 0.15)
-  .flatMap((rings) => rings.filter((ring) => perimeter(ring) > 0.15))
+  .filter(([shore]) => squareKilometers(shore) >= SMALLEST.lake)
+  .flatMap(([shore, ...inside]) => [shore, ...inside.filter((ring) => squareKilometers(ring) >= SMALLEST.island)])
   .map((ring) => round(simplify(ring, 0.012), 100))
   .filter((ring) => ring.length > 3);
 
@@ -187,7 +187,6 @@ const table = {
   sizes: Object.fromEntries(Object.entries(parts).map(([name, bytes]) => [name, bytes.length])),
   countries: countries.map(({ name, polygons }) => ({ name, rings: polygons.flat() })),
   seas: seas.map(({ name, rings }) => ({ name, rings: rings.length })),
-  countryOfCity,
 };
 writeFileSync(new URL('src/game/data/world.json', root), `${JSON.stringify(table)}\n`);
 console.log(table.sizes, { countries: countries.length, seas: seas.length, islands: islands.length, lakes: lakes.length });

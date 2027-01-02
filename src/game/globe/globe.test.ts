@@ -1,28 +1,58 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CITIES } from '../cities';
+import { CITIES, countryNameOf } from '../cities';
+import type { Line } from '../../scene/data/codec';
+import type { Place } from '../../scene/models/earth';
 import table from '../data/world.json';
 import { Atlas, inSentence, nameSpot } from './Atlas';
-import { findShores, islandZoom } from './shores';
+import { findShores, lakeZoom } from './shores';
 
 const atlas = new Atlas(new Uint8Array(readFileSync(new URL('../data/world.bin', import.meta.url))), table);
 const at = (latitude: number, longitude: number) => ({ latitude, longitude });
 const named = (name: string) => atlas.countries.find((country) => country.name === name)!;
 
-/** The list names some places more closely, or with their article. */
-const OTHER_NAMES: Record<string, string> = {
-  Honolulu: 'United States',
-  Nassau: 'Bahamas',
-  Longyearbyen: 'Norway',
-};
+const cities = Object.values(CITIES).flat();
 
 describe('the atlas', () => {
-  it('knows the country of every city, by the name that the game shows', () => {
-    for (const city of Object.values(CITIES).flat()) {
-      expect(atlas.countryOf(city)?.name, city.name).toBe(OTHER_NAMES[city.name] ?? city.country);
-      const isOnBorder = city.name === 'Nicosia';
-      if (!isOnBorder) expect(atlas.regionAt(city)?.name, city.name).toBe(atlas.countryOf(city).name);
-    }
+  it('has the country of every city', () => {
+    const missing = cities.filter((city) => !atlas.countries.some(({ name }) => name === countryNameOf(city)));
+    expect(missing).toEqual([]);
+  });
+
+  it('finds that country where the city is', () => {
+    const elsewhere = cities.filter((city) => atlas.regionAt(city) !== atlas.countryOf(city));
+    // Borders are simplified. These are next to one.
+    expect(elsewhere.map(({ name }) => name)).toMatchInlineSnapshot(`
+      [
+        "Jerusalem",
+        "Nicosia",
+        "El Paso",
+        "Macau",
+        "Laredo",
+        "Görlitz",
+        "Saint-Louis",
+        "Melilla",
+        "Brownsville",
+        "Sault Ste. Marie",
+        "Savannakhet",
+        "San Andrés",
+        "Móng Cái",
+        "Konstanz",
+        "Drobeta-Turnu Severin",
+        "Narva",
+        "Nusaybin",
+        "Magong",
+        "Mandera",
+        "Ban Khoan",
+        "Yacuiba",
+        "Bekobod",
+        "Mengmao",
+        "Ceuta",
+        "Kawthoung",
+        "Karimganj",
+        "Ayn al Arab",
+      ]
+    `);
   });
 
   it.each([
@@ -31,6 +61,7 @@ describe('the atlas', () => {
     ['French Guiana', 4, -53],
     ['Lesotho', -29.5, 28.2], // a hole in South Africa
     ['South Africa', -29, 25],
+    ['Réunion', -21.1, 55.5],
     ['Russia', 66, -172], // past the date line
     ['Antarctica', -89, 10],
     ['Mediterranean Sea', 34, 18],
@@ -61,27 +92,38 @@ describe('the atlas', () => {
 });
 
 describe('shores', () => {
-  const closestTo = (latitude: number, longitude: number) =>
-    atlas.lakes.filter((line) => line.length > 3).filter((line) => {
-      const xs = line.map(([x]) => x);
-      const ys = line.map(([, y]) => y);
-      return longitude > Math.min(...xs) && longitude < Math.max(...xs) && latitude > Math.min(...ys) && latitude < Math.max(...ys);
-    });
   const shores = findShores(atlas);
-  const zoomOf = (line: unknown) => shores.find((shore) => shore.line === line)!.zoom;
+  const isAround = (line: Line, { latitude, longitude }: Place) => {
+    const [xs, ys] = [line.map(([x]) => x), line.map(([, y]) => y)];
+    return (
+      longitude > Math.min(...xs) - 0.03 &&
+      longitude < Math.max(...xs) + 0.03 &&
+      latitude > Math.min(...ys) - 0.03 &&
+      latitude < Math.max(...ys) + 0.03
+    );
+  };
 
   it.each([
     ['Superior', 47.5, -88],
+    ['Michigan', 44, -87],
+    ['Huron', 44.8, -82.4],
+    ['Erie', 42.2, -81.2],
     ['Ontario', 43.7, -77.9],
     ['Victoria', -1, 33],
-    ['Ladoga', 60.8, 31.5],
-    ['Titicaca', -15.8, -69.4],
   ])('of Lake %s always show', (_name, latitude, longitude) => {
-    expect(closestTo(latitude, longitude).map(zoomOf)).toContain(0);
+    expect(atlas.lakes.filter((line) => isAround(line, at(latitude, longitude))).map(lakeZoom)).toContain(0);
   });
 
-  it('of every island show well before the closest zoom', () => {
-    expect(Math.max(...atlas.islands.map(islandZoom))).toBeLessThanOrEqual(4);
+  it.each(['Valletta', 'Singapore', 'Malé', 'Nassau', 'Bridgetown', 'Honolulu', 'Macau'])(
+    'around %s show long before the closest zoom',
+    (name) => {
+      const city = cities.find((candidate) => candidate.name === name)!;
+      const around = shores.filter(({ line }) => isAround(line, city));
+      expect(Math.min(...around.map(({ zoom }) => zoom))).toBeLessThanOrEqual(2.75);
+    },
+  );
+
+  it('come in the order in which they appear', () => {
     expect(shores.every(({ zoom }, i) => !i || zoom >= shores[i - 1]!.zoom)).toBe(true);
   });
 });

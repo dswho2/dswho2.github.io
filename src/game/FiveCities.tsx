@@ -193,7 +193,7 @@ function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
       </p>
       <ol className={styles.rounds}>
         {results.map(({ city, miles, points, weight }) => (
-          <li key={city.name}>
+          <li key={`${city.name}, ${city.country}`}>
             {city.name}
             <span>{Math.round(miles).toLocaleString('en-US')} mi</span>
             <b>{points * weight}</b>
@@ -205,6 +205,16 @@ function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
           {{ no: 'Copy score', yes: 'Copied', failed: 'Copying is blocked here' }[copied]}
         </button>
       </Tomorrow>
+      <p className={styles.credit}>
+        City data from{' '}
+        <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">
+          GeoNames
+        </a>
+        ,{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+          CC BY 4.0
+        </a>
+      </p>
     </>
   );
 }

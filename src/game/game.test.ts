@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CITIES } from './cities';
+import { CITIES, countryNameOf, type City } from './cities';
 import { citiesOf, dayNumber, untilTomorrow } from './daily';
 import { addGuess, parseProgress, startDay, type Progress } from './progress';
 import { FULL_SCORE, judge, milesBetween, pointsFor, shareText, totalOf, WEIGHTS } from './score';
@@ -9,11 +9,9 @@ const names = (day: number) => citiesOf(day).map(({ name }) => name);
 
 describe('the cities', () => {
   it('are listed once, in places that exist', () => {
-    expect(new Set(all.map(({ name }) => name)).size).toBe(all.length);
-    for (const { name, latitude, longitude } of all) {
-      expect(Math.abs(latitude), name).toBeLessThan(90);
-      expect(Math.abs(longitude), name).toBeLessThanOrEqual(180);
-    }
+    expect(new Set(all.map(({ name, country }) => `${name}, ${country}`)).size).toBe(all.length);
+    const misplaced = all.filter(({ latitude, longitude }) => Math.abs(latitude) >= 90 || Math.abs(longitude) > 180);
+    expect(misplaced).toEqual([]);
   });
 });
 
@@ -26,20 +24,27 @@ describe('the daily five', () => {
     // Changing the order would change a game that people are in the middle of.
     expect(names(1)).toMatchInlineSnapshot(`
       [
-        "Prague",
-        "Bogotá",
-        "Kabul",
-        "Phnom Penh",
-        "Asmara",
+        "San Salvador de Jujuy",
+        "Kumasi",
+        "Joinville",
+        "Koto",
+        "Grand Forks",
       ]
     `);
   });
 
-  it('never repeat within 60 days, whichever day you start', () => {
-    for (let first = 1; first <= 400; first++) {
-      const played = Array.from({ length: 60 }, (_, i) => names(first + i)).flat();
-      expect(new Set(played).size, `from day ${first}`).toBe(played.length);
+  it('do not repeat a city for a year', () => {
+    const lastSeen = new Map<City, number>();
+    for (let day = 1; day <= 800; day++) {
+      for (const city of citiesOf(day)) {
+        expect(day - (lastSeen.get(city) ?? -Infinity), city.name).toBeGreaterThan(360);
+        lastSeen.set(city, day);
+      }
     }
+  });
+
+  it('are in five different countries', () => {
+    for (let day = 1; day <= 800; day++) expect(new Set(citiesOf(day).map(countryNameOf)).size).toBe(5);
   });
 
   it('change at midnight where the player is', () => {

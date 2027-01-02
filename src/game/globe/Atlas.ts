@@ -1,7 +1,7 @@
 import { clamp, toDegrees, toRadians } from '../../lib/math';
 import { decodeLines, type Line } from '../../scene/data/codec';
 import type { Place } from '../../scene/models/earth';
-import type { City } from '../cities';
+import { countryNameOf, type City } from '../cities';
 
 /** The table of contents of `world.bin`. Made by `scripts/build-world-data.mjs`. */
 export interface AtlasTable {
@@ -11,7 +11,6 @@ export interface AtlasTable {
   countries: { name: string; rings: number[][] }[];
   /** With the number of rings of each. Small seas come before the oceans around them. */
   seas: { name: string; rings: number }[];
-  countryOfCity: Record<string, number>;
 }
 
 /** A closed line around a piece of land or water. Past the date line its longitudes run on beyond 180. */
@@ -26,6 +25,7 @@ interface Ring {
 export interface Region {
   name: string;
   isLand: boolean;
+  /** The largest piece of a country first. */
   rings: readonly Ring[];
 }
 
@@ -51,25 +51,25 @@ export class Atlas {
   /** Shores of lakes, and of the islands in them. */
   readonly lakes: readonly Line[];
   private readonly seas: readonly Region[];
-  private readonly countryOfCity: Readonly<Record<string, number>>;
 
-  constructor(bytes: Uint8Array, { sizes, countries, seas, countryOfCity }: AtlasTable) {
+  constructor(bytes: Uint8Array, { sizes, countries, seas }: AtlasTable) {
     let offset = 0;
     const read = (size: number, unitsPerDegree?: number) => decodeLines(bytes.subarray(offset, (offset += size)), unitsPerDegree);
     const borders = read(sizes.borders);
     const seaRings = read(sizes.seas, 5);
     this.islands = read(sizes.islands, 500);
     this.lakes = read(sizes.lakes);
-    this.countryOfCity = countryOfCity;
 
     const uses = new Uint8Array(borders.length);
     this.countries = countries.map(({ name, rings }) => ({
       name,
       isLand: true,
-      rings: rings.map((pieces) => {
-        for (const piece of pieces) uses[piece < 0 ? ~piece : piece]!++;
-        return toRing(joinBorders(borders, pieces));
-      }),
+      rings: rings
+        .map((pieces) => {
+          for (const piece of pieces) uses[piece < 0 ? ~piece : piece]!++;
+          return toRing(joinBorders(borders, pieces));
+        })
+        .sort((a, b) => extent(b) - extent(a)),
     }));
     // A border with a country on one side only has water on the other.
     this.coasts = borders.filter((_, i) => uses[i] === 1);
@@ -83,7 +83,10 @@ export class Atlas {
   }
 
   countryOf(city: City): Region {
-    return this.countries[this.countryOfCity[city.name]!]!;
+    const name = countryNameOf(city);
+    const country = this.countries.find((candidate) => candidate.name === name);
+    if (!country) throw new Error(`${name} is not on the map.`);
+    return country;
   }
 
   /** The country or the sea at a place, or null far out where the map has no name. */
@@ -185,14 +188,13 @@ const toPlace = ([x, y, z]: Vector): Place => ({
   longitude: toDegrees(Math.atan2(y, x)),
 });
 
-const largestRing = ({ rings }: Region): Ring => {
-  const size = ({ west, south, east, north }: Ring) => (east - west) * Math.cos(toRadians((south + north) / 2)) * (north - south);
-  return rings.reduce((largest, ring) => (size(ring) > size(largest) ? ring : largest));
-};
+/** Roughly how much of the globe it takes up. */
+const extent = ({ west, south, east, north }: Ring): number =>
+  (east - west) * Math.cos(toRadians((south + north) / 2)) * (north - south);
 
 /** The middle of the largest piece of a country, where its name goes, and how wide that piece is in radians. */
 export function nameSpot(country: Region): { place: Place; width: number } {
-  const { line, west, east } = largestRing(country);
+  const { line, west, east } = country.rings[0]!;
   let area = 0;
   let x = 0;
   let y = 0;

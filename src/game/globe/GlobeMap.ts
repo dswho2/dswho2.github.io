@@ -5,7 +5,7 @@ import type { GlobeOverlay, GlobeView } from '../../scene/stages/GlobeStage';
 import type { Atlas, Region } from './Atlas';
 import { GlobeLines, type LineStyle } from './GlobeLines';
 import { Pins } from './Pins';
-import { findShores, islandZoom } from './shores';
+import { findShores, islandZoom, NEVER } from './shores';
 import { Surface } from './Surface';
 
 export const COLORS = {
@@ -124,7 +124,11 @@ export class GlobeMap implements GlobeOverlay {
       style,
       time: this.now + delay + Math.min(1.1, origin.angleTo(spot.copy(point)) * 2.2),
     });
-    for (const { line } of rings) this.lines.trace(line, islandZoom(line), styleAt);
+    rings.forEach(({ line }, i) => {
+      // Its mainland always shows, even when it is as small as Malta.
+      const zoom = i ? islandZoom(line) : 0;
+      if (zoom !== NEVER) this.lines.trace(line, zoom, styleAt);
+    });
   }
 
   /** A ring of light that spreads over the map. */

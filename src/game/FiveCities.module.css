@@ -180,6 +180,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.credit {
+  margin-top: 14px;
+  color: #a9d3dc;
+  font-size: 15px;
+}
+
 /* Marks the middle of the globe while it is turned with the arrow keys. */
 .aim {
   position: absolute;

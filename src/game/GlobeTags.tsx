@@ -93,7 +93,7 @@ export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
       const { box, opacity } =
         tag.kind === 'country'
           ? placeCountry(scene, tag, size, viewport, keepClearRef.current, taken)
-          : placePin(scene, tag, size, viewport);
+          : placePin(scene, tag, size, viewport, keepClearRef.current);
       if (opacity > 0.1) taken.push(box);
       // Country names come and go as the globe moves, so they fade.
       const before = opacitiesRef.current[i] ?? 0;
@@ -106,8 +106,8 @@ export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
 
   return (
     <div ref={listRef} aria-hidden="true">
-      {tags.map((tag) => (
-        <span key={`${tag.kind} ${tag.label}`} className={`${styles.tag} ${styles[tag.kind]}`}>
+      {tags.map((tag, i) => (
+        <span key={i} className={`${styles.tag} ${styles[tag.kind]}`}>
           <span style={{ animationDelay: `${tag.delay}s` }}>
             {tag.label}
             {tag.kind !== 'country' && tag.detail && <small>{tag.detail}</small>}
@@ -121,7 +121,13 @@ export function GlobeTags({ tags }: { tags: readonly Tag[] }) {
 type Placed = { box: Box; opacity: number };
 type Size = Pick<Box, 'width' | 'height'>;
 
-function placePin(scene: Scene, { kind, place, partner }: PinTag, { width, height }: Size, viewport: Viewport): Placed {
+function placePin(
+  scene: Scene,
+  { kind, place, partner }: PinTag,
+  { width, height }: Size,
+  viewport: Viewport,
+  keepClear: readonly Box[],
+): Placed {
   const { globe } = scene.stages;
   const lift = PIN_HEIGHT[kind] * pinScaleAt(globe.zoom);
   const { position, facing } = globe.locate(place, lift);
@@ -129,10 +135,9 @@ function placePin(scene: Scene, { kind, place, partner }: PinTag, { width, heigh
   const [left, right] = [x - GAP - width, x + GAP];
   const isPartnerRight = partner !== undefined && scene.toScreen(globe.locate(partner, lift).position).x > x;
   const goesLeft = right + width + 6 > viewport.width || (isPartnerRight && left > 8);
-  return {
-    box: { x: goesLeft ? left : right, y: y - 13, width, height },
-    opacity: clamp((facing - 0.03) * 9),
-  };
+  const boxes = (goesLeft ? [left, right] : [right, left]).map((side) => ({ x: side, y: y - 13, width, height }));
+  const box = boxes.find((candidate) => !keepClear.some((other) => overlaps(candidate, other)));
+  return { box: box ?? boxes[0]!, opacity: box ? clamp((facing - 0.03) * 9) : 0 };
 }
 
 function placeCountry(

@@ -56,3 +56,14 @@ export const boundsOf = (ring) => {
 };
 
 export const polygonsOf = ({ type, coordinates }) => (type === 'Polygon' ? [coordinates] : coordinates);
+
+const KM_PER_DEGREE = 111.2;
+/** The area inside a ring, good enough for the size of lakes and islands. */
+export function squareKilometers(ring) {
+  const [x0, y0] = ring[0];
+  const doubled = ring.reduce((sum, [x, y], i) => {
+    const [previousX, previousY] = ring.at(i - 1);
+    return sum + (previousX - x0) * (y - y0) - (x - x0) * (previousY - y0);
+  }, 0);
+  return (Math.abs(doubled) / 2) * Math.cos((y0 * Math.PI) / 180) * KM_PER_DEGREE ** 2;
+}
