@@ -9,7 +9,7 @@ import styles from './FiveCities.module.css';
 import { inSentence } from './globe/Atlas';
 import { GlobeTags, type Tag } from './GlobeTags';
 import { investigate, revealTags, type Findings } from './reveal';
-import { FULL_SCORE, shareText, totalOf, WEIGHTS, type Result } from './score';
+import { FULL_SCORE, ROUNDS, shareText, totalOf, WORTH, type Result } from './score';
 import { useGame, type Game } from './useGame';
 import { useGlobeControls, useGlobeMap, useGlobeMarks } from './useGlobe';
 
@@ -71,7 +71,7 @@ export default function FiveCities({ scene, onClose }: FiveCitiesProps) {
       <div ref={panelRef} className={styles.panel} tabIndex={-1} aria-live="polite" data-no-drag data-keep-clear>
         {phase !== 'end' && <Steps game={game} />}
         {phase === 'ask' && <Question city={game.cities[round]!} hasPin={game.pin !== null} onLockIn={game.lockIn} />}
-        {phase === 'reveal' && <Answer result={results[round]!} findings={findings[round]} isLast={round === WEIGHTS.length - 1} onNext={game.next} />}
+        {phase === 'reveal' && <Answer result={results[round]!} findings={findings[round]} isLast={round === ROUNDS - 1} onNext={game.next} />}
         {phase === 'end' && <Score game={game} />}
       </div>
       <div className={styles.zoom} data-no-drag data-keep-clear>
@@ -97,11 +97,11 @@ function tagsFor({ phase, round, results }: Game, findings: readonly Findings[])
 function Steps({ game: { results, round } }: { game: Game }) {
   return (
     <ol className={styles.steps} aria-label="Progress" data-keep-clear>
-      {WEIGHTS.map((weight, i) => {
+      {WORTH.map((worth, i) => {
         const result = results[i];
         return (
           <li key={i} data-state={result ? 'done' : i === round ? 'now' : undefined}>
-            {result ? result.points * weight : `×${weight}`}
+            {result ? <b>{result.points}</b> : `/${worth}`}
           </li>
         );
       })}
@@ -133,7 +133,7 @@ interface AnswerProps {
 }
 
 function Answer({ result, findings, isLast, onNext }: AnswerProps) {
-  const { city, miles, points, weight } = result;
+  const { city, miles, points, worth } = result;
   return (
     <>
       <p className={styles.label}>
@@ -143,14 +143,7 @@ function Answer({ result, findings, isLast, onNext }: AnswerProps) {
         <CountUp to={miles} duration={1500} suffix=" mi" /> away
       </h2>
       <p className={styles.points}>
-        <b>{points}</b>
-        {weight > 1 && (
-          <>
-            {` × ${weight} = `}
-            <b>{points * weight}</b>
-          </>
-        )}{' '}
-        {points * weight === 1 ? 'point' : 'points'}
+        <b>{points}</b> of {worth} points
       </p>
       {findings && (
         <p className={styles.guessed}>
@@ -192,11 +185,11 @@ function Score({ game: { day, results, streak, newDay } }: { game: Game }) {
         {streak > 1 && `, ${streak} days in a row`}
       </p>
       <ol className={styles.rounds}>
-        {results.map(({ city, miles, points, weight }) => (
+        {results.map(({ city, miles, points }) => (
           <li key={`${city.name}, ${city.country}`}>
             {city.name}
             <span>{Math.round(miles).toLocaleString('en-US')} mi</span>
-            <b>{points * weight}</b>
+            <b>{points}</b>
           </li>
         ))}
       </ol>

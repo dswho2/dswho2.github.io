@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CITIES, countryNameOf, type City } from './cities';
 import { citiesOf, dayNumber, untilTomorrow } from './daily';
 import { addGuess, parseProgress, startDay, type Progress } from './progress';
-import { FULL_SCORE, judge, milesBetween, pointsFor, shareText, totalOf, WEIGHTS } from './score';
+import { accuracyOf, FULL_SCORE, judge, milesBetween, shareText, totalOf } from './score';
 
 const all = Object.values(CITIES).flat();
 const names = (day: number) => citiesOf(day).map(({ name }) => name);
@@ -67,8 +67,14 @@ describe('the score', () => {
   });
 
   it('falls with distance', () => {
-    expect([0, 25, 350, 1000, 3000].map(pointsFor)).toEqual([100, 100, 79, 50, 12]);
-    expect(WEIGHTS.reduce((a, b) => a + b, 0) * 100).toBe(FULL_SCORE);
+    expect([0, 25, 350, 1000, 3000].map(accuracyOf)).toEqual([100, 100, 79, 50, 12]);
+  });
+
+  it('is worth the same for cities of the same level', () => {
+    const cities = citiesOf(1);
+    const results = judge(cities, cities.map(({ latitude, longitude }) => ({ latitude: latitude - 7, longitude })));
+    expect(results.map(({ points }) => points)).toEqual([72, 144, 144, 180, 180]);
+    expect(FULL_SCORE).toBe(1000);
   });
 
   it('can be shared without naming a city', () => {

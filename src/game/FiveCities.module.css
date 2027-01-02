@@ -95,6 +95,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.steps b {
+  font-weight: 650;
+}
+
 .steps li[data-state] {
   color: #fff;
 }
