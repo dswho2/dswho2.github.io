@@ -3,7 +3,7 @@ import { KIND, monthOf, type FieldErrors, type Keyed } from './draft';
 import { EntryFooter, MonthField, TextField } from './fields';
 
 /** About what fits beside the canyon without getting long. */
-const SUMMARY_LENGTH = 380;
+const SUMMARY_LENGTH = 420;
 
 interface JobFormProps {
   job: Keyed<Job>;
