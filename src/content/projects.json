@@ -3,7 +3,7 @@
     {
       "title": "Card Rewards Optimizer",
       "kind": "Full-stack web app",
-      "summary": "Type “dinner with friends, $120” and it ranks your credit cards by dollars back, counting rotating categories, spending caps and point values. Vector search steps in when keywords are not enough.",
+      "summary": "Tells you which credit card to use for any purchase. Describe what you’re buying and it ranks your cards by what you’d actually earn, covering 59 cards, 25 points programs, rotating categories and spending caps.",
       "stack": "Next.js, TypeScript, Express, PostgreSQL, Pinecone",
       "href": "https://github.com/dswho2/card-rewards-optimizer",
       "image": "card-rewards-optimizer-0c2c7c22.webp"
@@ -11,7 +11,7 @@
     {
       "title": "Where’s My Money",
       "kind": "Personal finance app",
-      "summary": "Pulls transactions from real bank accounts every day and sorts them. Review a merchant once and it becomes a rule. Each month is then charted by category, next to your budget.",
+      "summary": "Syncs with your bank every day, learns how you categorize each merchant, and turns it all into spending charts and a monthly budget.",
       "stack": "React, TypeScript, Django, PostgreSQL, Teller API",
       "href": "https://github.com/dswho2/where-did-my-money-go",
       "image": "wheres-my-money.png",
@@ -20,7 +20,7 @@
     {
       "title": "SondeLink",
       "kind": "Live map",
-      "summary": "Follows more than 1,000 weather balloons. Their positions arrive hourly without IDs, so it works out which is which with the Hungarian algorithm, then predicts each path from speed and wind.",
+      "summary": "Tracks 1,000+ weather balloons around the world and predicts where they’re headed. The live data doesn’t say which balloon is which, so I built a matching algorithm that follows each one by its position, altitude and direction.",
       "stack": "React, TypeScript, Node.js, PostgreSQL, Leaflet",
       "href": "https://github.com/dswho2/sonde-link",
       "image": "sondelink.png"
@@ -28,7 +28,7 @@
     {
       "title": "RAG-Based Recipe Generator",
       "kind": "AI web app",
-      "summary": "Enter what is in your kitchen and it searches 50K+ recipes by meaning, not exact words. A language model then writes five new ones from the closest matches and lists what you still need.",
+      "summary": "Tell it what’s in your kitchen and it suggests what to cook. It finds the closest matches among 50K+ recipes with vector search, then has GPT write new ones around your ingredients. Runs serverless on AWS.",
       "stack": "FastAPI, LangChain, Pinecone, AWS Lambda, DynamoDB",
       "href": "https://github.com/dswho2/rag-recipe-finder",
       "image": "recipe-generator.png",
@@ -36,8 +36,8 @@
     },
     {
       "title": "Diabetic Retinopathy Model",
-      "kind": "Machine learning, team of two",
-      "summary": "Grades diabetic eye disease from retinal scans, using 35,000 images. Clustering and a CNN built from scratch did no better than chance, but retraining InceptionV3 and DenseNet121 did.",
+      "kind": "Machine learning",
+      "summary": "Predicts the severity of diabetic eye disease from retinal scans, using a dataset of 35,000 images. Compares four approaches, from k-means clustering to pretrained InceptionV3 and DenseNet121 networks.",
       "stack": "Python, TensorFlow",
       "href": "https://github.com/dswho2/DR-model",
       "image": "retinopathy-model.jpg",
@@ -46,7 +46,7 @@
     {
       "title": "Ising Model",
       "kind": "Physics simulation",
-      "summary": "Shows a magnet losing its magnetism. The Metropolis algorithm makes 500,000 random updates to a 128 × 128 grid of spins. In the cold they line up, and with enough heat the order falls apart.",
+      "summary": "Simulates how a magnet loses its magnetism as it heats up, using the Metropolis-Hastings Monte Carlo algorithm on a 128 × 128 grid of atomic spins.",
       "stack": "Python, NumPy, Matplotlib",
       "href": "https://github.com/dswho2/Ising-Model",
       "image": "ising-model.jpg",
@@ -55,7 +55,7 @@
     {
       "title": "Sudoku with AI Hints",
       "kind": "Web game",
-      "summary": "Sudoku with notes, undo, accounts and best times. GPT-4 reads the board and hints at a move without giving away the solution. Hints only work on my account, because each one costs money.",
+      "summary": "A full Sudoku game with accounts, stats, notes and undo. GPT-4 can look at the board and suggest a next move without giving away the solution.",
       "stack": "React, TypeScript, Flask, PostgreSQL, OpenAI API",
       "href": "https://github.com/dswho2/sudoku-webapp",
       "image": "sudoku.png",

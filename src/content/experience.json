@@ -4,7 +4,7 @@
       "company": "Avoma",
       "role": "Backend engineer",
       "start": "2026-02",
-      "summary": "Led and built everything that lets Avoma’s AI chat work with files: uploading them, generating PDFs, slide decks and spreadsheets, and integrations like Google Drive and Gamma. Took file generation from PRD to launch in one month, for 1.3K daily users. Built the backend for the AI agent builder, opened up CRM data to plain-English questions, and made slow endpoints up to 7.7x faster.",
+      "summary": "Led and built everything that lets Avoma’s AI chat work with files: uploads, generated documents, slide decks and spreadsheets, and integrations with Google Drive and Gamma. Took file generation from PRD to launch in one month, in a product with 1.3K daily users. Built the backend for the AI agent builder, made CRM data searchable in natural language, and sped up slow endpoints by up to 7.7x.",
       "stack": "Python, Django, PostgreSQL, Celery, S3, Claude API"
     },
     {
@@ -12,7 +12,7 @@
       "role": "R&D software engineer",
       "start": "2024-06",
       "end": "2026-02",
-      "summary": "Built the web platform that replaced SSH logins to the company’s simulation servers. Engineers submit a job and come back to the results of a run that takes 20 minutes or more, and end-to-end testing takes 15% less time. First author of a paper on a velocity-gauge method for electromagnetic simulation, submitted to the 62nd Design Automation Conference.",
+      "summary": "Built a full-stack platform for running electromagnetic simulations, replacing a manual SSH workflow with job submission, tracking and automatic result retrieval. Cut end-to-end testing time by 15%. Designed a new simulation method with two other engineers and wrote the paper on it as first author, submitted to the Design Automation Conference (DAC).",
       "stack": "FastAPI, PostgreSQL, React, TypeScript"
     },
     {
@@ -20,7 +20,7 @@
       "role": "Application engineer",
       "start": "2023-06",
       "end": "2023-08",
-      "summary": "Wrote the user manual for a 3D parasitic extraction tool, which calculates the stray resistance and capacitance in a circuit layout. Also wrote the procedures for simulating late design changes, which improved validation accuracy by 10%.",
+      "summary": "Wrote the user manual for a 3D parasitic extraction tool used in circuit design, along with the procedures for simulating late-stage design changes. Improved design validation accuracy by 10%.",
       "stack": "Python, C++, LaTeX"
     },
     {
@@ -28,7 +28,7 @@
       "role": "Software engineer intern",
       "start": "2022-06",
       "end": "2022-08",
-      "summary": "Cleaned a dataset of 8,000 entries and prepared it for principal component analysis, then plotted the results to find trends and bugs. The work supported research on a new numerical method.",
+      "summary": "Cleaned and analyzed an 8,000-entry dataset for research on a new numerical method. Prepared it for principal component analysis and built visualizations that surfaced trends and bugs.",
       "stack": "Python, pandas, scikit-learn, Matplotlib"
     },
     {
@@ -36,7 +36,7 @@
       "role": "CS Research Mentorship Program",
       "start": "2021-09",
       "end": "2021-12",
-      "summary": "A remote research program. Built regression models in PyTorch on real datasets, read papers on physics-based deep learning and presented the findings to mentors.",
+      "summary": "Built PyTorch models on real-world datasets and presented research on physics-based deep learning to mentors.",
       "stack": "Python, PyTorch"
     }
   ]
