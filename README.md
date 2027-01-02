@@ -96,7 +96,9 @@ src/
   scene/        everything behind the text
     Scene.ts          reads the scroll position, moves the camera, draws
     ParticleField.ts  the points, in one draw call
-    sea/              the water, the paper boat and the spray
+    sea/              the water, what floats on it and what lives in it
+    hole/             what happens to a galaxy that is spun too hard
+    workshop/         builds what the page rarely needs, in a worker, once someone is about to find it
     stages/           one file per section: shape, camera, color, interaction
     models/           the recipes for the globe, the galaxies and the maps
     shaders/          how points move between shapes
@@ -130,6 +132,8 @@ them for the page, and `npm run data:world` the countries, seas, islands and lak
 than the package has. The satellite picture in the game is NASA's [Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble),
 also public domain. The cities come
 from [GeoNames](https://www.geonames.org/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The galaxies are modeled on the shapes of the real ones, not on survey data.
+
+The black hole is drawn from a picture by NASA's Goddard Space Flight Center and Jeremy Schnittman.
 
 The outlines of Summoner's Rift and the Twisted Treeline were traced from in-game minimaps. This site isn't endorsed by
 Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing

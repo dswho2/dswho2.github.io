@@ -21,6 +21,8 @@ import { createStages, type SceneContent, type StageName, type Stages } from './
 
 const POINTS_PER_SIDE = { large: 530, small: 280 };
 const SMALL_SCREEN = 800;
+/** The share of the points that a small screen gets in the larger surprises. */
+const SMALL_DETAIL = 0.45;
 /** The moment shown when motion is reduced. Any time will do, this one has a nice swell. */
 const STILL_TIME = 8;
 const MAX_STEP = 0.05; // seconds, so that nothing jumps after the tab was in the background
@@ -57,6 +59,7 @@ export class Scene {
   private readonly background = new Color();
   private readonly lookAt = new Vector3();
 
+  private readonly isSmall: boolean;
   private viewport: Viewport = { width: 1, height: 1, orientation: 'landscape', pixelRatio: 1 };
   private scrollMap: ScrollMap | null = null;
   private scroll = window.scrollY;
@@ -80,8 +83,9 @@ export class Scene {
     this.elements = [...page.querySelectorAll<HTMLElement>('[data-stage]')];
     this.order = this.elements.map((element) => element.dataset.stage as StageName);
 
-    const side = window.innerWidth < SMALL_SCREEN ? POINTS_PER_SIDE.small : POINTS_PER_SIDE.large;
-    this.field = new ParticleField(side, content.timeline, this.stages.sea.uniforms);
+    this.isSmall = window.innerWidth < SMALL_SCREEN;
+    const side = this.isSmall ? POINTS_PER_SIDE.small : POINTS_PER_SIDE.large;
+    this.field = new ParticleField(side, content.timeline, this.stages.sea.uniforms, this.stages.galaxy.hole);
     this.haze = new HazeField();
     this.scene.add(this.haze.overlay, this.field.points);
     for (const i of this.order.keys()) {
@@ -231,6 +235,8 @@ export class Scene {
         return loaded;
       },
       invalidate: this.invalidate,
+      prepare: async (object) => void (await this.renderer.compileAsync(object, this.camera, this.scene)),
+      detail: this.isSmall ? SMALL_DETAIL : 1,
     };
     const { index, progress } = this.position;
     const here = index + progress;
@@ -350,7 +356,7 @@ export class Scene {
       const stage = this.stageAt(i);
       const isShown = (stage === from && progress < 1) || (stage === to && progress > 0);
       for (const object of stage.objects ?? []) object.visible = isShown;
-      if (isShown) stage.afterFilming?.(this.frame, this.camera, this.field.uniforms.pointSize.value);
+      if (isShown) stage.afterFilming?.(this.frame, this.camera, this.field.uniforms.pointSize.value, this.presence(this.order[i]!));
     });
   }
 
@@ -395,7 +401,11 @@ export class Scene {
     const strength = index === galaxyIndex ? 1 - progress : index + 1 === galaxyIndex ? progress : 0;
     this.haze.render(this.renderer, this.camera, {
       transform: this.stages.galaxy.layer.transform,
-      strength: strength * (this.viewport.orientation === 'portrait' ? 0.75 : 1),
+      // It goes out as soon as the galaxy starts to fall into the black hole.
+      strength:
+        strength *
+        clamp(1 - 1.5 * Math.abs(this.stages.galaxy.layer.collapse)) *
+        (this.viewport.orientation === 'portrait' ? 0.75 : 1),
       pointSize: this.field.uniforms.pointSize.value,
       dt: this.frame.dt,
     });

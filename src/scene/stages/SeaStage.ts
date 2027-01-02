@@ -5,6 +5,7 @@ import { Form, Layer } from '../Layer';
 import { Boat } from '../sea/Boat';
 import { Spray } from '../sea/Spray';
 import { Water } from '../sea/water';
+import { Whale } from '../sea/whale/Whale';
 import type { Frame, Handle, Point, Stage, StageContext } from './Stage';
 
 const DEEP = color('#1a060b');
@@ -23,8 +24,9 @@ export class SeaStage implements Stage {
 
   readonly water = new Water();
   readonly boat = new Boat(this.water);
+  readonly whale = new Whale(this.water);
   private readonly spray = new Spray();
-  readonly objects = [this.spray.points, this.boat.mesh];
+  readonly objects = [this.spray.points, this.boat.mesh, this.whale.object];
   /** x, z and strength of the light around the boat. */
   readonly uniforms = { ...this.water.uniforms, boatGlow: { value: new Vector3() } };
 
@@ -39,6 +41,7 @@ export class SeaStage implements Stage {
   }
 
   load(context: StageContext): void {
+    this.whale.connect(context);
     this.boat.load(this.pageUrl).then(context.invalidate, (error: unknown) => console.error('Could not draw the resume.', error));
   }
 
@@ -56,6 +59,7 @@ export class SeaStage implements Stage {
     const presence = clamp(1 - frame.scroll / (frame.viewport.height * 0.62));
     this.boat.update(frame, camera, presence);
     this.spray.update(frame.time, pointSize, presence);
+    this.whale.update(frame, camera, pointSize, presence);
     const { x, z } = this.boat.spot;
     this.uniforms.boatGlow.value.set(x, z, presence * (1 - this.boat.risen));
   }
@@ -68,6 +72,7 @@ export class SeaStage implements Stage {
   dispose(): void {
     this.boat.dispose();
     this.spray.dispose();
+    this.whale.dispose();
   }
 
   /** Tap for a splash, drag to stir. */
@@ -85,6 +90,7 @@ export class SeaStage implements Stage {
       const spot = outcome === 'tap' ? this.waterAt(point) : null;
       if (!spot) return;
       this.water.disturb(spot.x, spot.z, SPLASH);
+      this.whale.splash();
       this.spray.burst(spot.x, this.water.height(spot.x, spot.z), spot.z);
     },
   };

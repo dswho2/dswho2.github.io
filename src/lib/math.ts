@@ -6,6 +6,12 @@ export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 
 export const smootherstep = (x: number): number => x * x * x * (x * (x * 6 - 15) + 10);
 
+/** 0 before `from`, 1 after `to`, smooth in between. */
+export const ramp = (from: number, to: number, x: number): number => {
+  const t = clamp((x - from) / (to - from));
+  return t * t * (3 - 2 * t);
+};
+
 /** How far to move toward a target this frame, so that easing looks the same at any frame rate. */
 export const damping = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 

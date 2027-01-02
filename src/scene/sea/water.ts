@@ -51,13 +51,15 @@ export class Water {
   }
 
   /** Starts a wave that spreads from this spot. */
-  disturb(x: number, z: number, height: number): void {
+  disturb(x: number, z: number, height: number): Ring {
     if (this.rings.length === MAX_RINGS) {
       const wake = this.rings.findIndex((r) => r.height < WAKE_HEIGHT);
       this.rings.splice(Math.max(0, wake), 1);
     }
-    this.rings.push({ x, z, height, start: this.time });
+    const started = { x, z, height, start: this.time };
+    this.rings.push(started);
     this.upload();
+    return started;
   }
 
   /** Where a line of sight meets the surface, or null when it passes over the horizon. */

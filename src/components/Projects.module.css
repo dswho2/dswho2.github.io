@@ -247,6 +247,13 @@
   pointer-events: none;
 }
 
+/* The stars have fallen into the black hole. */
+.pin[data-hole] :is(.star, .galaxyName) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
 @media (orientation: landscape) and (max-height: 740px) {
   .star {
     font-size: 1rem;

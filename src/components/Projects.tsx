@@ -26,6 +26,7 @@ export function Projects({ projects }: { projects: readonly Project[] }) {
     pin.style.visibility = presence ? 'visible' : 'hidden';
     if (!presence) return;
 
+    pin.toggleAttribute('data-hole', activeScene.stages.galaxy.hole.isOpen);
     const pinTop = activeScene.pinTop('galaxy');
     const stars = projects.map((_, index): Star => {
       const { x, y } = activeScene.toScreen(activeScene.stages.galaxy.starPosition(index));

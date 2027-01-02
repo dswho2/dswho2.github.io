@@ -44,7 +44,8 @@ export function Hero({ profile, resume, onOpenResume }: HeroProps) {
     title.style.visibility = leaving < 1 ? 'visible' : 'hidden';
     if (leaving === 1) return;
     title.style.transform = `scale(${1 + leaving * leaving * 3.2})`;
-    title.style.opacity = String(Math.max(0, 1 - leaving * 1.35));
+    // The name makes room for the whale.
+    title.style.opacity = String(Math.max(0, 1 - leaving * 1.35) * (1 - 0.84 * scene.stages.sea.whale.reach));
 
     const pointer = pointerRef.current;
     const x = (scene.pointerInWindow.x + 1) / 2;

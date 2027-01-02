@@ -2,6 +2,7 @@ import { Matrix4, Plane, Raycaster, Vector2, Vector3, type PerspectiveCamera, ty
 import { clamp, damping, smootherstep, TAU, wrapAngle } from '../../lib/math';
 import { Observable } from '../../lib/observable';
 import { color } from '../color';
+import { BlackHole } from '../hole/BlackHole';
 import { Form, Layer } from '../Layer';
 import { GALAXIES, GALAXY_IDS, type GalaxyId } from '../models/galaxies';
 import { turnHandle } from '../turnHandle';
@@ -24,6 +25,8 @@ export class GalaxyStage implements Stage {
   readonly layer = new Layer(Form.model, { twinkle: 1, reveal: 0 });
   readonly shot = { position: new Vector3(0, 0, 7.5), target: new Vector3(), portraitRetreat: 2.6 };
   readonly background = color('#05060d');
+  readonly hole = new BlackHole(this.layer);
+  readonly objects = [this.hole.object];
   readonly active = new Observable(0);
   readonly galaxy = new Observable<GalaxyId>(GALAXY_IDS[0]!);
   /** Called with each galaxy as it starts to appear. */
@@ -58,6 +61,7 @@ export class GalaxyStage implements Stage {
 
   load(context: StageContext): void {
     this.context = context;
+    this.hole.connect(context);
     // The one on show first, then the rest, so that switching is instant by the time anyone tries it.
     for (const id of [this.galaxy.value, ...GALAXY_IDS.filter((other) => other !== this.galaxy.value)]) {
       this.fetch(id).catch(ignoreFailure);
@@ -84,7 +88,8 @@ export class GalaxyStage implements Stage {
     this.select((this.active.value + direction + this.starCount) % this.starCount, direction);
   }
 
-  update({ dt, still, viewport }: Frame): void {
+  update(frame: Frame): void {
+    const { dt, still, viewport } = frame;
     if (viewport !== this.viewport) {
       // The front is in a different place on a different screen, so the dial follows it.
       this.viewport = viewport;
@@ -95,7 +100,12 @@ export class GalaxyStage implements Stage {
     this.updateMorph(dt, still);
     if (this.layer.a) this.layer.reveal = still ? 1 : Math.min(1, this.layer.reveal + dt * REVEAL_RATE);
     this.updateTurn(dt, still);
+    this.hole.advance(frame, this.turntable);
     this.updateTransform(viewport, dt, still);
+  }
+
+  afterFilming(frame: Frame, camera: PerspectiveCamera, pointSize: number, presence: number): void {
+    this.hole.draw(frame, camera, pointSize, presence);
   }
 
   getHighlight(_frame: Frame, _camera: PerspectiveCamera, out: Vector4): void {
@@ -115,15 +125,25 @@ export class GalaxyStage implements Stage {
     return {
       ...dial,
       includesButtons: true,
+      grab: () => {
+        dial.grab();
+        this.hole.load();
+      },
       drag: (...movement) => {
         this.goal = null;
         dial.drag(...movement);
       },
       release: (outcome, point) => {
+        if (outcome === 'drag') this.hole.thrown(this.turntable.speedX);
         dial.release(outcome, point);
-        if (outcome !== 'tap') this.settle();
+        if (outcome === 'tap') return;
+        this.settle();
       },
     };
+  }
+
+  dispose(): void {
+    this.hole.dispose();
   }
 
   private async fetch(id: GalaxyId): Promise<void> {

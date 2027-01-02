@@ -34,6 +34,10 @@ export interface StageContext {
   load(id: ModelId): Promise<LoadedModel>;
   /** Draws a frame soon. Only matters when motion is reduced, because nothing is drawn in between then. */
   invalidate(): void;
+  /** Gets something that will be drawn later ready on the GPU, so that the page does not stall when it appears. */
+  prepare(object: Object3D): Promise<void>;
+  /** How many points to draw compared to a large screen, from 0 to 1. */
+  readonly detail: number;
 }
 
 /** The scene already reports models that fail to load, and a stage without one simply stays empty. */
@@ -81,8 +85,11 @@ export interface Stage {
   load?(context: StageContext): void;
   /** Called for each frame in which any of the stage is on screen. */
   update(frame: Frame): void;
-  /** Called after the camera has been placed, for things that depend on it. `pointSize` is the size of an average point. */
-  afterFilming?(frame: Frame, camera: PerspectiveCamera, pointSize: number): void;
+  /**
+   * Called after the camera has been placed, for things that depend on it. `pointSize` is the size of an average point,
+   * and `presence` how much of the screen belongs to this stage.
+   */
+  afterFilming?(frame: Frame, camera: PerspectiveCamera, pointSize: number, presence: number): void;
   /** A point to light up: its position, and how strongly. */
   getHighlight?(frame: Frame, camera: PerspectiveCamera, out: Vector4): void;
   /** What a pointer at this spot can take hold of, if anything. */

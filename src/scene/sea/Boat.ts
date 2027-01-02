@@ -295,7 +295,7 @@ export class Boat {
       const away = Math.hypot(dx, dz) || 0.01;
       const age = time - start;
       const front = away - 2.3 * age;
-      const push = (height * 13 * Math.exp(-front * front * 2) * Math.exp(-age * 0.6)) / (1 + away * 0.3);
+      const push = (Math.min(height, 0.7) * 13 * Math.exp(-front * front * 2) * Math.exp(-age * 0.6)) / (1 + away * 0.3);
       pushX += (dx / away) * push;
       pushZ += (dz / away) * push;
     }

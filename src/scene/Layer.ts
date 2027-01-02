@@ -22,6 +22,8 @@ export class Layer {
   occlude = 0;
   reveal = 1;
   borders = 1;
+  /** How far everything has fallen into the middle, 0 to 1. Below 0 it is flung outwards. */
+  collapse = 0;
 
   a: ModelAttributes | null = null;
   b: ModelAttributes | null = null;
