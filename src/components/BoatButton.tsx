@@ -9,7 +9,10 @@ export function BoatButton({ onOpen }: { onOpen(): void }) {
   const scene = useScene();
 
   useSceneFrame(({ stages }) => {
-    const { x, y, radius, isReachable } = stages.sea.boat.screen;
+    const { screen, mesh } = stages.sea.boat;
+    const { x, y, radius } = screen;
+    // A jump down the page can skip the frame in which the boat would have noticed that it is out of reach.
+    const isReachable = screen.isReachable && mesh.visible;
     const { style } = buttonRef.current!;
     style.visibility = isReachable ? 'visible' : 'hidden';
     if (!isReachable) {

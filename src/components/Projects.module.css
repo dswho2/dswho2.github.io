@@ -48,13 +48,13 @@
   visibility: hidden;
 }
 
-/* Darkens the strip under the picker. */
+/* Darkens the strip under the picker. It fades with the pin but does not scroll with it, which would show its edge. */
 :global(.scene) .pin::after {
   content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(170px + var(--browser-bar));
-  background: linear-gradient(#05060d00, #05060de6 62%);
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  background: linear-gradient(#05060d00, #05060de6 62%) bottom / 100% calc(170px + var(--browser-bar)) no-repeat;
   pointer-events: none;
 }
 

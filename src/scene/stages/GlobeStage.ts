@@ -19,6 +19,8 @@ const PORTRAIT_RETREAT = 1.6;
 const CATCH_UP = 0.55;
 const REVEAL_RATE = 2;
 const DRIFT_DELAY = 2.5; // seconds after the last touch
+/** The same for the end of the game, where it turns faster and picks up sooner. */
+const FINALE_DELAY = 1.5;
 export const MAX_ZOOM = 10;
 /** From the camera to the globe during the game. On tall screens the final score needs more room. */
 const GAME_DISTANCE = { landscape: 6.9, portrait: 9.8, portraitFinale: 13.5 };
@@ -157,6 +159,7 @@ export class GlobeStage implements Stage {
 
   /** Turns it by steps, for the arrow keys. */
   nudge(dx: number, dy: number): void {
+    this.turntable.idle = 0;
     this.target = this.tour = null;
     const from = this.goal ?? { x: this.turntable.targetX, y: this.turntable.targetY };
     this.goal = { x: from.x + dx / this.zoom, y: clamp(from.y + dy / this.zoom, -2, 1) };
@@ -293,7 +296,7 @@ export class GlobeStage implements Stage {
       // At the end of the game it starts to turn once it stands upright.
       if (this.isFinale && Math.abs(turntable.targetY - this.goal.y) < 0.01) this.goal = null;
     } else if (this.isPlaying) {
-      if (this.isFinale) turntable.targetX += dt * 0.12;
+      if (this.isFinale) turntable.targetX += dt * 0.12 * clamp((turntable.idle - FINALE_DELAY) / 1.5);
     } else if (turntable.idle === Infinity) {
       turntable.targetX = 0.2 * Math.sin(time * 0.13);
     } else if (turntable.idle > DRIFT_DELAY) {

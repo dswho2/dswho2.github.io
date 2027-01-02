@@ -89,13 +89,13 @@ describe('the score', () => {
   });
 
   it('falls with distance', () => {
-    expect([0, 25, 350, 1000, 3000].map(accuracyOf)).toEqual([100, 100, 79, 50, 12]);
+    expect([0, 25, 350, 1000, 3000, 6000, 12437, 12500].map(accuracyOf)).toEqual([100, 100, 90, 72, 33, 7, 0, 0]);
   });
 
   it('is worth the same for cities of the same level', () => {
     const cities = citiesOf(1);
     const results = judge(cities, cities.map(({ latitude, longitude }) => ({ latitude: latitude - 7, longitude })));
-    expect(results.map(({ points }) => points)).toEqual([72, 144, 144, 180, 180]);
+    expect(results.map(({ points }) => points)).toEqual([86, 172, 172, 215, 215]);
     expect(FULL_SCORE).toBe(1000);
   });
 

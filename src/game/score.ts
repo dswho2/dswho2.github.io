@@ -1,4 +1,4 @@
-import { toRadians } from '../lib/math';
+import { clamp, toRadians } from '../lib/math';
 import type { Place } from '../scene/models/earth';
 import type { City } from './cities';
 
@@ -29,8 +29,18 @@ export function milesBetween(a: Place, b: Place): number {
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-/** From 0 to 100. Full marks within 25 miles, then a smooth fall: about 79 at 350 miles, 50 at 1,000 and 12 at 3,000. */
-export const accuracyOf = (miles: number): number => Math.round(100 * Math.exp(-Math.max(0, miles - 25) / 1400));
+/** Full marks up to here, in miles. */
+const ON_TARGET = 25;
+const FAR_SIDE = Math.PI * EARTH_RADIUS;
+/** How fast the score falls at first. At 1 it would be a straight line to the far side. */
+const STEEPNESS = 4;
+
+/**
+ * From 0 on the far side of the globe to 100 on the city. Every mile counts, and the nearest ones count most: about 90
+ * at 350 miles, 72 at 1,000, 33 at 3,000 and 7 at 6,000.
+ */
+export const accuracyOf = (miles: number): number =>
+  Math.round(100 * (1 - clamp((miles - ON_TARGET) / (FAR_SIDE - ON_TARGET))) ** STEEPNESS);
 
 export const judge = (
   cities: readonly City[],

@@ -8,8 +8,8 @@ import { Turntable } from '../Turntable';
 import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type StageContext } from './Stage';
 
 const SIDE = 1.15;
-const HOLD_TIME = 8.5; // seconds
-const MORPH_TIME = 3.4;
+const HOLD_TIME = 3.6; // seconds
+const MORPH_TIME = 2.4;
 const REVEAL_RATE = 2;
 const BACKGROUNDS: Record<MapId, Color> = {
   summonersRift: color('#050d0c'),
