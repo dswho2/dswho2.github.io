@@ -5,13 +5,22 @@ wall whose layers are jobs, galaxies whose stars are projects, and maps from Lea
 
 **[dswho2.github.io](https://dswho2.github.io/)**
 
-| | |
-|---|---|
-| ![The title page: the name over a sea of red points, with a paper boat on the waves](docs/screenshots/title.webp) | ![Work: a canyon wall with a timeline, where each layer is a job](docs/screenshots/work.webp) |
-| ![Projects: a spiral galaxy whose labeled stars are projects](docs/screenshots/projects.webp) | ![Contact: a map of Summoner's Rift made of points](docs/screenshots/contact.webp) |
-
 Built with React, TypeScript, three.js and Vite. The previous version is in
 [website_v2](https://github.com/dswho2/website_v2).
+
+## Pages
+
+![The title page: the name over a sea of red points, with a paper boat on the waves](docs/screenshots/title.webp)
+
+![About: a globe made of points, with the button that opens the game](docs/screenshots/about.webp)
+
+![Five Cities: a satellite globe with a pin on it, and the city to find](docs/screenshots/five-cities.webp)
+
+![Work: a canyon wall with a timeline, where each layer is a job](docs/screenshots/work.webp)
+
+![Projects: a spiral galaxy whose labeled stars are projects](docs/screenshots/projects.webp)
+
+![Contact: a map of Summoner's Rift made of points](docs/screenshots/contact.webp)
 
 ## Editing the content
 
