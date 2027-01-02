@@ -12,7 +12,7 @@
       "role": "R&D software engineer",
       "start": "2024-06",
       "end": "2026-02",
-      "summary": "Built a full-stack platform for running electromagnetic simulations, replacing a manual SSH workflow with job submission, tracking and automatic result retrieval. Cut end-to-end testing time by 15%. Designed a new simulation method with two other engineers and wrote the paper on it as first author, submitted to the Design Automation Conference (DAC).",
+      "summary": "Built a full-stack platform for running electromagnetic simulations, replacing a manual SSH workflow with job submission, tracking and automatic result retrieval. Cut end-to-end testing time by 15%. Designed a new simulation method with two other engineers and wrote the research paper on it as first author.",
       "stack": "FastAPI, PostgreSQL, React, TypeScript"
     },
     {
