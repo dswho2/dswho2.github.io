@@ -14,6 +14,22 @@ import vertexShader from '../shaders/holeDots.vert.glsl?raw';
 import { HOLE_DEFINES } from './constants';
 import type { HoleParts } from './build';
 
+export interface DiscState {
+  transform: Matrix4;
+  /** Half the width of the grown hole's shadow on the canvas, in pixels. */
+  shadow: number;
+  size: number;
+  time: number;
+  pointSize: number;
+  strength: number;
+  /** How much of its final mass the hole has. Everything about it scales with that. */
+  mass: number;
+  birth: number;
+  drain: number;
+  /** The way it turns. -1 is clockwise. */
+  way: number;
+}
+
 /** Half the shadow's width, in dots, from which on they have room. */
 const CALM = 50;
 
@@ -34,6 +50,10 @@ export class HoleDots {
       size: { value: 1 },
       time: { value: 0 },
       strength: { value: 0 },
+      mass: { value: 0 },
+      birth: { value: 0 },
+      drain: { value: 0 },
+      way: { value: -1 },
       pointSize: { value: 1 },
       crowd: { value: 1 },
       gain: { value: gain },
@@ -57,16 +77,12 @@ export class HoleDots {
     this.points.renderOrder = 5;
   }
 
-  /** `shadow` is half the width of the hole's shadow on the canvas, in pixels. */
-  update(transform: Matrix4, size: number, time: number, strength: number, pointSize: number, shadow: number): void {
+  update({ transform, shadow, ...values }: DiscState): void {
     const { uniforms } = this;
     uniforms.center.value.setFromMatrixPosition(transform);
-    uniforms.size.value = size;
-    uniforms.time.value = time;
-    uniforms.strength.value = strength;
-    uniforms.pointSize.value = pointSize;
+    for (const [name, value] of Object.entries(values)) uniforms[name as keyof typeof values].value = value;
     // Where it is small the dots lie on top of each other, so each gives less light.
-    uniforms.crowd.value = Math.min(1, (shadow / pointSize / CALM) ** 2);
+    uniforms.crowd.value = Math.min(1, ((shadow * (0.35 + 0.65 * values.mass)) / values.pointSize / CALM) ** 2);
   }
 
   dispose(): void {

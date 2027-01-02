@@ -22,8 +22,15 @@ export class Layer {
   occlude = 0;
   reveal = 1;
   borders = 1;
-  /** How far everything has fallen into the middle, 0 to 1. Below 0 it is flung outwards. */
-  collapse = 0;
+  /** What a galaxy goes through on its way into a black hole and out of it again. See hole/story.ts. */
+  isFalling = false;
+  infall = 0;
+  press = 0;
+  birth = 0;
+  drain = 0;
+  nova = 0;
+  /** The way it turns while it falls. -1 is clockwise, 1 is not. */
+  swirl = -1;
 
   a: ModelAttributes | null = null;
   b: ModelAttributes | null = null;

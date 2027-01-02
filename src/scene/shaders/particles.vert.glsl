@@ -16,8 +16,9 @@ struct Layer {
   float reveal;
   // Brightness of country borders.
   float borders;
-  // 1 once a galaxy has fallen into the black hole in its middle.
-  float collapse;
+  // A galaxy on its way into a black hole, and out of it again. See hole.glsl.
+  bool isFalling;
+  float infall, press, birth, drain, nova, swirl;
 };
 
 // Place in a square from -1 to 1, a size variation, and a random number that staggers every transition.
@@ -89,7 +90,7 @@ float facing(vec3 position, mat4 transform) {
 
 Dot inWorld(Dot point, Layer layer, out float visible) {
   point.position = (layer.transform * vec4(point.position, 1.)).xyz;
-  if (layer.collapse != 0.) point = fall(point, layer);
+  if (layer.isFalling) point = fall(point, layer);
   visible = layer.occlude > 0. ? facing(point.position, layer.transform) : 1.;
   point.brightness *= visible;
   visible *= layer.reveal;

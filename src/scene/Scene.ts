@@ -401,10 +401,10 @@ export class Scene {
     const strength = index === galaxyIndex ? 1 - progress : index + 1 === galaxyIndex ? progress : 0;
     this.haze.render(this.renderer, this.camera, {
       transform: this.stages.galaxy.layer.transform,
-      // It goes out as soon as the galaxy starts to fall into the black hole.
+      // It goes out while the galaxy falls into the black hole.
       strength:
         strength *
-        clamp(1 - 1.5 * Math.abs(this.stages.galaxy.layer.collapse)) *
+        this.stages.galaxy.hole.haze *
         (this.viewport.orientation === 'portrait' ? 0.75 : 1),
       pointSize: this.field.uniforms.pointSize.value,
       dt: this.frame.dt,

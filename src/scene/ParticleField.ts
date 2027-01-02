@@ -30,7 +30,7 @@ export class ParticleField {
   /** Draws nothing. Rendering it once sends new models to the GPU before they are needed on screen. */
   private readonly warmUp: Points<BufferGeometry, ShaderMaterial>;
 
-  constructor(side: number, timeline: Timeline, sea: SeaStage['uniforms'], { lens }: GalaxyStage['hole']) {
+  constructor(side: number, timeline: Timeline, sea: SeaStage['uniforms'], { debris, debrisColor }: GalaxyStage['hole']) {
     this.count = side * side;
     this.uniforms = {
       time: { value: 0 },
@@ -44,7 +44,8 @@ export class ParticleField {
       rayDirection: { value: new Vector3(0, 0, -1) },
       rayStrength: { value: 0 },
       ...sea,
-      lens,
+      debris,
+      debrisColor,
       seaLow: { value: new Color() },
       seaMiddle: { value: new Color() },
       seaHigh: { value: new Color() },

@@ -91,7 +91,7 @@ export class GalaxyStage implements Stage {
 
   /** Moves the selection along. Turning on is clockwise. */
   step(direction: 1 | -1): void {
-    this.hole.pressed();
+    this.hole.pressed(direction);
     this.select((this.active.value + direction + this.starCount) % this.starCount, direction);
   }
 
@@ -118,7 +118,7 @@ export class GalaxyStage implements Stage {
 
   getHighlight(_frame: Frame, _camera: PerspectiveCamera, out: Vector4): void {
     const { x, y, z } = this.starPosition(this.active.value, this.highlighted);
-    out.set(x, y, z, 1);
+    out.set(x, y, z, this.hole.haze);
   }
 
   /** Where a project's star is in the world. While galaxies change, it travels from its old spot to its new one. */

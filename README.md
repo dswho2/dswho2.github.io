@@ -137,7 +137,8 @@ from [GeoNames](https://www.geonames.org/), under [CC BY 4.0](https://creativeco
 The whale, the swipe of the cat and the black hole answer to a click or a throw, and also come by themselves. How often is
 set by the `Recurring` in each of their stages, in seconds.
 
-The black hole is drawn from a picture by NASA's Goddard Space Flight Center and Jeremy Schnittman.
+The black hole is drawn from a picture by NASA's Goddard Space Flight Center and Jeremy Schnittman. The gas of the
+supernova is drawn from Hubble's picture of the Crab Nebula (NASA, ESA, J. Hester and A. Loll, Arizona State University).
 
 The outlines of Summoner's Rift and the Twisted Treeline were traced from in-game minimaps. This site isn't endorsed by
 Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing
