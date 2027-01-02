@@ -2,6 +2,7 @@ import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from 'three';
 import { clamp } from '../../lib/math';
 import { color } from '../color';
 import { Form, Layer } from '../Layer';
+import { Recurring } from '../Recurring';
 import { Boat } from '../sea/Boat';
 import { Spray } from '../sea/Spray';
 import { Water } from '../sea/water';
@@ -13,6 +14,8 @@ const DIMMED = color('#0f0407');
 const SPLASH = 0.5;
 const STIR = 0.2;
 const STIR_SPACING = 0.9;
+/** Seconds it takes at most to get the whale ready. */
+const HEAD_START = 8;
 
 /** The opening: a slow swell of embers, and the resume as a paper boat. */
 export class SeaStage implements Stage {
@@ -25,6 +28,7 @@ export class SeaStage implements Stage {
   readonly water = new Water();
   readonly boat = new Boat(this.water);
   readonly whale = new Whale(this.water);
+  private readonly leap = new Recurring([12, 18], [45, 75]);
   private readonly spray = new Spray();
   readonly objects = [this.spray.points, this.boat.mesh, this.whale.object];
   /** x, z and strength of the light around the boat. */
@@ -59,6 +63,7 @@ export class SeaStage implements Stage {
     const presence = clamp(1 - frame.scroll / (frame.viewport.height * 0.62));
     this.boat.update(frame, camera, presence);
     this.spray.update(frame.time, pointSize, presence);
+    this.whaleByItself(frame, presence);
     this.whale.update(frame, camera, pointSize, presence);
     const { x, z } = this.boat.spot;
     this.uniforms.boatGlow.value.set(x, z, presence * (1 - this.boat.risen));
@@ -73,6 +78,15 @@ export class SeaStage implements Stage {
     this.boat.dispose();
     this.spray.dispose();
     this.whale.dispose();
+  }
+
+  /** Only while the whole sea is there to see, and nobody reads the resume. */
+  private whaleByItself({ dt, still }: Frame, presence: number): void {
+    const { whale, leap } = this;
+    if (whale.isOut) return leap.restart();
+    if (still || presence < 0.9) return;
+    if (leap.left < HEAD_START) whale.load();
+    if (leap.step(dt, this.boat.risen === 0)) whale.summon();
   }
 
   /** Tap for a splash, drag to stir. */

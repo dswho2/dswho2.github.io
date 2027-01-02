@@ -5,6 +5,7 @@ import { color } from '../color';
 import { BlackHole } from '../hole/BlackHole';
 import { Form, Layer } from '../Layer';
 import { GALAXIES, GALAXY_IDS, type GalaxyId } from '../models/galaxies';
+import { Recurring } from '../Recurring';
 import { turnHandle } from '../turnHandle';
 import { Turntable } from '../Turntable';
 import { ignoreFailure, type Frame, type Handle, type LoadedModel, type Point, type Stage, type StageContext, type Viewport } from './Stage';
@@ -16,6 +17,10 @@ const DRIFT_DELAY = 1.6; // seconds after the last touch
 const DRIFT_SPEED = 0.045;
 /** Within this angle the shown star counts as being at the front already. */
 const AT_FRONT = 0.12;
+/** Seconds it takes at most to get the black hole ready. */
+const HEAD_START = 8;
+/** It leaves the galaxy alone for this long after the last touch, in seconds. */
+const RESPECT = 5;
 
 /** -1 turns back, 1 turns on, 0 takes the shorter way. */
 export type Direction = -1 | 0 | 1;
@@ -32,6 +37,7 @@ export class GalaxyStage implements Stage {
   /** Called with each galaxy as it starts to appear. */
   onModelShown: ((loaded: LoadedModel) => void) | null = null;
 
+  private readonly collapse = new Recurring([25, 35], [70, 110]);
   private readonly starCount: number;
   private readonly turntable = new Turntable();
   private context: StageContext | null = null;
@@ -105,6 +111,7 @@ export class GalaxyStage implements Stage {
   }
 
   afterFilming(frame: Frame, camera: PerspectiveCamera, pointSize: number, presence: number): void {
+    this.holeByItself(frame, presence);
     this.hole.draw(frame, camera, pointSize, presence);
   }
 
@@ -144,6 +151,15 @@ export class GalaxyStage implements Stage {
 
   dispose(): void {
     this.hole.dispose();
+  }
+
+  /** Only while the galaxy has the screen, and nobody is using it. */
+  private holeByItself({ dt, still }: Frame, presence: number): void {
+    const { hole, collapse, turntable, layer } = this;
+    if (hole.isHappening) return collapse.restart();
+    if (still || presence < 1 || !layer.a) return;
+    if (collapse.left < HEAD_START) hole.load();
+    if (collapse.step(dt, !turntable.isHeld && turntable.idle > RESPECT && !layer.b)) hole.summon();
   }
 
   private async fetch(id: GalaxyId): Promise<void> {

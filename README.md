@@ -134,6 +134,9 @@ than the package has. The satellite picture in the game is NASA's [Blue Marble](
 also public domain. The cities come
 from [GeoNames](https://www.geonames.org/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The galaxies are modeled on the shapes of the real ones, not on survey data.
 
+The whale, the swipe of the cat and the black hole answer to a click or a throw, and also come by themselves. How often is
+set by the `Recurring` in each of their stages, in seconds.
+
 The black hole is drawn from a picture by NASA's Goddard Space Flight Center and Jeremy Schnittman.
 
 The outlines of Summoner's Rift and the Twisted Treeline were traced from in-game minimaps. This site isn't endorsed by

@@ -36,7 +36,7 @@ const COAST = 0.75;
 /** The pointer may miss the cat by this much, in pixels of its pictures. */
 const REACH = 12;
 
-/** A cat made of dots, asleep on top of the globe. Touch it, and it gives the globe a swipe. */
+/** A cat made of dots, asleep on top of the globe. Touch it, and it gives the globe a swipe. Now and then it does so by itself. */
 export class Cat {
   readonly object = new Group();
   /** How fast it makes the globe turn right now, in radians per second. */
@@ -132,9 +132,13 @@ export class Cat {
     if (still || this.spin < 0.03) this.spin = 0;
   }
 
+  get isSwiping(): boolean {
+    return this.time - this.swipedAt < SWIPE;
+  }
+
   /** Gives the globe a swipe, unless it is at it already. */
   swipe(): void {
-    if (!this.isStill && this.time - this.swipedAt > SWIPE) this.swipedAt = this.time;
+    if (!this.isStill && !this.isSwiping) this.swipedAt = this.time;
   }
 
   /** Whether a point on the screen is on the cat. */

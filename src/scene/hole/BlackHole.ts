@@ -35,7 +35,10 @@ const BURST = 1.5;
 /** Labels come back this long after the hole starts to give way. */
 const LABELS = 0.5;
 
-/** Spin the galaxy too hard, and its middle gives in. Everything falls into a black hole, and bursts out again. */
+/**
+ * Spin the galaxy too hard, and its middle gives in. Everything falls into a black hole, and bursts out again.
+ * Now and then that happens by itself.
+ */
 export class BlackHole {
   readonly object = new Group();
   /** How light bends around it, for the shader that lets the galaxy fall in. */
@@ -66,11 +69,20 @@ export class BlackHole {
     this.context = context;
   }
 
-  /** Gets it ready. Called when someone first takes hold of the galaxy, because most visitors never get to see it. */
+  /** Gets it ready, once someone is about to see it. */
   load(): void {
     if (this.isRequested || !this.context) return;
     this.isRequested = true;
     this.build(this.context).catch((error: unknown) => console.error('Could not draw the black hole.', error));
+  }
+
+  get isHappening(): boolean {
+    return this.start !== null;
+  }
+
+  /** Lets the galaxy fall in, if everything is ready. */
+  summon(): void {
+    if (this.disc) this.isWanted = true;
   }
 
   /** The galaxy was let go, still turning this fast. */

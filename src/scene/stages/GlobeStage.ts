@@ -5,6 +5,7 @@ import { Cat } from '../cat/Cat';
 import { color } from '../color';
 import { Form, Layer } from '../Layer';
 import { GLOBE_RADIUS, toPlace, toSphere, type Place } from '../models/earth';
+import { Recurring } from '../Recurring';
 import { turnHandle } from '../turnHandle';
 import { Turntable } from '../Turntable';
 import { ignoreFailure, type Frame, type Handle, type Point, type Stage, type StageContext } from './Stage';
@@ -20,6 +21,8 @@ const PORTRAIT_RETREAT = 1.6;
 const CATCH_UP = 0.55;
 const REVEAL_RATE = 2;
 const DRIFT_DELAY = 2.5; // seconds after the last touch
+/** The cat leaves the globe alone for this long after the last touch, in seconds. */
+const RESPECT = 4;
 /** The same for the end of the game, where it turns faster and picks up sooner. */
 const FINALE_DELAY = 1.5;
 export const MAX_ZOOM = 10;
@@ -71,6 +74,7 @@ export class GlobeStage implements Stage {
   /** Where the globe is on the screen, in CSS pixels. */
   readonly screen = { x: 0, y: 0, radius: 0 };
   private readonly cat = new Cat();
+  private readonly swipe = new Recurring([7, 11], [25, 40]);
   /** What the game draws, and the cat. */
   readonly objects = [new Group(), this.cat.object] as const;
   /** 0 in the About section, 1 once the game has the globe. */
@@ -236,6 +240,7 @@ export class GlobeStage implements Stage {
     const focalLength = viewport.height / 2 / Math.tan(toRadians(camera.fov / 2));
     screen.radius = (GLOBE_RADIUS / Math.sqrt(distance * distance - GLOBE_RADIUS * GLOBE_RADIUS)) * focalLength;
     this.pixelsPerRadian = (GLOBE_RADIUS / (distance - GLOBE_RADIUS)) * focalLength;
+    this.swipeByItself(frame, presence);
     this.cat.update(frame, screen, presence * clamp(1 - focus * 3));
     const { transform } = this.layer;
     this.overlay?.update({ frame, camera, transform, center, focus, zoom, pointSize, pixelsPerRadian: this.pixelsPerRadian });
@@ -316,6 +321,14 @@ export class GlobeStage implements Stage {
 
   dispose(): void {
     this.cat.dispose();
+  }
+
+  /** Only while the globe has the screen, and nobody plays with it. */
+  private swipeByItself({ dt, still }: Frame, presence: number): void {
+    const { cat, swipe, turntable } = this;
+    if (cat.isSwiping) return swipe.restart();
+    if (still || presence < 1 || this.focus > 0) return;
+    if (swipe.step(dt, cat.object.visible && !turntable.isHeld && turntable.idle > RESPECT)) cat.swipe();
   }
 
   /** The cat's paw takes the globe along, unless the visitor holds it. */

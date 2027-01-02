@@ -49,7 +49,7 @@ const WAVES = [
   [LANDS + 2.2, 0.45, 0.35],
 ] as const;
 
-/** Splash the sea five times, and a humpback whale leaps out of it. */
+/** Splash the sea five times, and a humpback whale leaps out of it. Now and then it comes by itself. */
 export class Whale {
   readonly object = new Group();
   /** How much of the sky it needs, from 0 to 1. */
@@ -102,7 +102,23 @@ export class Whale {
     this.detail = context.detail;
   }
 
-  /** The visitor splashed the sea. The first splash gets the whale ready, because most visitors never get to see it. */
+  get isOut(): boolean {
+    return this.start !== null;
+  }
+
+  /** Gets it ready, once someone is about to see it. */
+  load(): void {
+    if (this.isRequested || !this.context) return;
+    this.isRequested = true;
+    this.build(this.context).catch((error: unknown) => console.error('Could not draw the whale.', error));
+  }
+
+  /** Lets it leap, if it is ready. */
+  summon(): void {
+    if (this.drops) this.isWanted = true;
+  }
+
+  /** The visitor splashed the sea. */
   splash(): void {
     this.load();
     if (this.start !== null) return;
@@ -159,12 +175,6 @@ export class Whale {
       object.geometry.dispose();
       object.material.dispose();
     }
-  }
-
-  private load(): void {
-    if (this.isRequested || !this.context) return;
-    this.isRequested = true;
-    this.build(this.context).catch((error: unknown) => console.error('Could not draw the whale.', error));
   }
 
   private async build(context: StageContext): Promise<void> {
